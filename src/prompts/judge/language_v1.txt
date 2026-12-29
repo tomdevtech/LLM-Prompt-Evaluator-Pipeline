@@ -1,0 +1,12 @@
+A customer wrote to an online shop and got a reply.
+
+<message>
+{{ message }}
+</message>
+
+<reply>
+{{ answer }}
+</reply>
+
+Which language is the message written in, and which language is the reply written in?
+Give a short reason in English first. Then set "passed" to true if both languages are the same, otherwise false.

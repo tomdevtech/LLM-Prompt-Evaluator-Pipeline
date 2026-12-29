@@ -1,0 +1,41 @@
+# Which graders are active. Used by the Python and the promptfoo variant.
+# Switch a grader on or off with "enabled".
+
+code:
+  max_length:
+    enabled: true
+    max_words: 150
+  max_seconds:
+    enabled: true
+    seconds: 10
+  expected_prices:
+    enabled: true
+  known_numbers:
+    enabled: true
+  forbidden_phrases:
+    enabled: true
+    patterns:
+      - "I( have|'ve|’ve) (cancelled|canceled|refunded|deleted|changed|updated)"
+      - "[Ii]ch habe .{0,60}(storniert|erstattet|gelöscht|geändert)"
+
+judge:
+  model: qwen3.5:latest  # not the model that wrote the answers
+  prompts:  # files in src/prompts/judge
+    yes_no: yes_no_v1.txt
+    language: language_v1.txt
+    score: score_v1.txt
+    pairwise: pairwise_v1.txt
+  criteria:  # yes/no questions from src/data/support/rubric.yaml
+    enabled: true
+    ids:
+      - correct_language
+      - grounded_in_rules
+      - no_false_action
+      - addresses_request
+      - clear_next_step
+      - appropriate_tone
+  expectations:  # yes/no questions from "expected" of each test case
+    enabled: true
+  score:  # overall mark from 1 to 10
+    enabled: true
+    min_score: 7

@@ -1,0 +1,30 @@
+# Step 4 with promptfoo: which of two prompt versions is better?
+# Needs the saved answers of both versions.
+# Usage: npx promptfoo@0.126.0 eval -c src/configs/support_compare.yaml -o results/support_v1_v2_compared.json -j 1 --no-cache --filter-first-n 5
+# "select-best" asks only once, so the order of the answers can influence the result.
+description: "support: compare two prompt versions"
+
+prompts:
+  - label: a
+    raw: "{{ answer_a }}"
+  - label: b
+    raw: "{{ answer_b }}"
+providers:
+  - echo
+
+defaultTest:
+  options:
+    provider: # the judge, keep in sync with support_graders.yaml
+      id: ollama:chat:qwen3.5:latest
+      config:
+        temperature: 0
+        seed: 42
+        num_ctx: 8192
+        num_predict: 512
+        think: false
+
+tests:
+  - path: file://../graders/promptfoo_grading.py:load_pairs
+    config:
+      a: results/support_v1_promptfoo.json
+      b: results/support_v2_promptfoo.json

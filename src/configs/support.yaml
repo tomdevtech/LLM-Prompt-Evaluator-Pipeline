@@ -1,0 +1,28 @@
+# Step 3 with promptfoo: run a prompt version through the local model.
+# Usage: npx promptfoo@0.126.0 eval -c src/configs/support.yaml -o results/support_v1_promptfoo.json -j 1 --no-cache --filter-first-n 5
+# There are no graders yet, so "passed" says nothing about quality.
+description: support
+
+prompts:
+  - file://../prompts/support/v1.txt
+
+# Fixed for all prompt versions. Keep in sync with src/runner/run_python.py.
+providers:
+  - id: ollama:chat:gemma4:e4b
+    config:
+      temperature: 0
+      seed: 42
+      num_ctx: 8192
+      num_predict: 1024
+      think: false
+
+defaultTest:
+  vars:
+    shop_rules_en: file://../context/support/shop_rules_v1.en.md
+    shop_rules_de: file://../context/support/shop_rules_v1.de.md
+
+tests:
+  - path: file://../runner/promptfoo_cases.py:load_cases
+    config:
+      usecase: support
+      files: [edge_cases, golden_v1]

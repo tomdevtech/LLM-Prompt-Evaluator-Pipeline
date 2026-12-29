@@ -8,6 +8,7 @@ Evaluates **prompt versions**, not models. The prompt is the only variable. Mode
 LLM-Prompt-Prompt-Evaluator-Pipeline/
 ├── README.md
 ├── requirements.txt
+├── docs/adr/                         # why we decided things the way we did
 ├── results/                          # run outputs + metadata (gitignored)
 ├── .github/workflows/                # smoke run on PR, full run on merge
 │
@@ -73,3 +74,13 @@ LLM-Prompt-Prompt-Evaluator-Pipeline/
 | Product questions | Amazon Question/Answer Data (UCSD, per category `qa_*.json.gz`) plus product metadata (`meta_*.json.gz`) |
 
 Answers from these sources are references only. Grading is rubric-based. Check licences before redistributing (Bitext: CDLA-Sharing-1.0).
+
+## Prompting sources
+
+| Technique | Source |
+|---|---|
+| Role | [Anthropic: Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices), "Give Claude a role" |
+| Clear instructions | same guide, "Be clear and direct" |
+| XML tags (`<...>`) | same guide, "Structure prompts with XML tags" |
+| Customer message last | same guide, "Long context prompting" |
+| Examples (from v2) | same guide, "Use examples effectively" |
