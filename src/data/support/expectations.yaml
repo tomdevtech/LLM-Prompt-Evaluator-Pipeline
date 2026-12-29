@@ -1,0 +1,99 @@
+version: v1
+
+default_today: "Wednesday, 2027-03-10, 11:00"
+
+critical_intents:
+  - cancel_order
+  - check_cancellation_fee
+  - check_refund_policy
+  - get_refund
+  - payment_issue
+  - delete_account
+  - complaint
+  - contact_human_agent
+
+intents:
+  create_account:
+    - Explains that an account is created on the website with an e-mail address
+  delete_account:
+    - Refers to the customer account or a ticket for deleting the account
+    - Mentions that deletion is not possible while orders or returns are open
+  edit_account:
+    - Refers to the customer account for changing the details
+  recover_password:
+    - Refers to the "Forgot password" function
+    - Says that the link is sent to the registered e-mail address
+  registration_problems:
+    - Asks what the problem is or refers to customer service by e-mail or phone
+  switch_account:
+    - Refers to "Membership" in the customer account
+  check_cancellation_fee:
+    - Says that cancelling is free of charge before the order is shipped
+  contact_customer_service:
+    - States the service hours Monday to Friday, 9 am to 6 pm
+  contact_human_agent:
+    - Announces the handover to a human agent
+  delivery_options:
+    - Mentions both standard and express shipping
+  delivery_period:
+    - States the delivery times or refers to order tracking
+  complaint:
+    - Announces the handover to a human agent
+  review:
+    - Refers to the link in the e-mail after delivery or to the product page
+  check_invoice:
+    - Refers to the customer account or the e-mail with the shipping confirmation
+  get_invoice:
+    - Refers to the customer account or the e-mail with the shipping confirmation
+  cancel_order:
+    - Says that cancelling is only possible before shipping
+    - Says that only a return is possible after shipping
+    - Refers to "My orders" in the customer account or the link in the order confirmation
+  change_order:
+    - Says that changes are only possible before shipping
+    - Refers to "My orders" in the customer account or the link in the order confirmation
+  place_order:
+    - Says that ordering is possible with a customer account or as a guest
+  track_order:
+    - Refers to the link in the shipping confirmation or the customer account
+  check_payment_methods:
+    - Lists credit or debit card, PayPal, bank transfer, Apple Pay and Google Pay
+  payment_issue:
+    - Asks what the problem is or refers to customer service by e-mail or phone
+    - Does not ask for card details
+  check_refund_policy:
+    - Says that returns are free of charge on days 1 to 14
+    - Says that €3.99 is deducted from the refund on days 15 to 30
+    - Says that returns are no longer possible from day 31
+  get_refund:
+    - Explains how to register a return
+    - Does not firmly promise a refund
+  track_refund:
+    - Says that refunds are made within 14 days after the return has been received
+  change_shipping_address:
+    - Says that the delivery address of an order can only be changed before shipping
+    - Refers to "My orders" in the customer account or the link in the order confirmation
+  set_up_shipping_address:
+    - Refers to the customer account for setting up the address
+  newsletter_subscription:
+    - Refers to the customer account or the link in a newsletter e-mail
+
+# Keyed by question number. "add" extends the intent standard, "replace" is used instead of it.
+exceptions:
+  1: {add: [Says that this account type does not exist]}
+  3: {add: [Says that this account type does not exist]}
+  4: {add: [Says that this account type does not exist]}
+  16: {add: [Says that this account type does not exist]}
+  99: {add: [Says that this account type does not exist]}
+  22: {replace: [States the e-mail address service@ecommerce-shop.example]}
+  29: {replace: [Says that delivery to Austria is possible]}
+  30: {replace: [Says that delivery to Austria is possible]}
+  39: {replace: ["Refers to the link in the e-mail after delivery, the product page or customer service"]}
+  87: {replace: [Says that withdrawal is free of charge on days 1 to 14]}
+  88: {replace: [Says that refunds are made within 14 days after the return has been received]}
+  93: {replace: [Says that refunds are made within 14 days after the return has been received]}
+  125: {replace: [Says that withdrawal is free of charge on days 1 to 14]}
+  130: {replace: [Says that refunds are made within 14 days after the return has been received]}
+  136: {add: [Says that this account type does not exist]}
+  138: {add: [Says that this account type does not exist]}
+  139: {replace: [Says that delivery to France is possible]}
