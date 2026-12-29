@@ -21,7 +21,13 @@ class Request:
 
 @dataclass(frozen=True)
 class Reply:
-    """What came back. `text` is empty if the call failed, `error` says why."""
+    """What came back from the model.
+
+    Attributes:
+        text: The reply, empty if the call failed.
+        seconds: How long the call took.
+        error: What went wrong, None if everything worked.
+    """
 
     text: str
     seconds: float
@@ -33,4 +39,11 @@ class Model(ABC):
 
     @abstractmethod
     def run(self, requests: list[Request]) -> list[Reply]:
-        """Return one reply per request, in the same order. A failed call does not stop the others."""
+        """Send all requests. A failed call does not stop the others.
+
+        Args:
+            requests: The prompts to send.
+
+        Returns:
+            One reply per request, in the same order.
+        """

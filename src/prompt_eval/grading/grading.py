@@ -17,7 +17,12 @@ class Grading:
     """Grades every answer with every active grader."""
 
     def __init__(self, graders: list[Grader], judge: Model | None = None):
-        """Remember the graders and the model they can ask."""
+        """Remember the graders and the model they can ask.
+
+        Args:
+            graders: The active graders.
+            judge: The judge model. Not needed if there are only code graders.
+        """
         self.graders = graders
         self.judge = judge
 
@@ -25,8 +30,14 @@ class Grading:
     def from_config(cls, config: EvalConfig) -> "Grading":
         """Create the graders that are listed under `grading`. What is not listed does not run.
 
+        Args:
+            config: The settings of the use case.
+
+        Returns:
+            The grading, ready to use.
+
         Raises:
-            ValueError: If a grader, setting or file name in the config is wrong.
+            ValueError: If a grader, setting or name in the config is wrong.
         """
         cls._check_keys("grading", config.grading, {"code", "judge"})
         texts = {name: path.read_text(encoding="utf-8") for name, path in config.context_files.items()}
@@ -38,7 +49,14 @@ class Grading:
         return cls(graders, judge)
 
     def run(self, answers: list[Answer]) -> list[Grade]:
-        """Grade all answers. A failed model call gets one failed grade instead."""
+        """Grade all answers. A failed model call gets one failed grade instead.
+
+        Args:
+            answers: The answers to grade.
+
+        Returns:
+            The grades of all answers.
+        """
         answered = [answer for answer in answers if not answer.error]
         jobs = [(answer, grader, grader.requests(answer)) for answer in answered for grader in self.graders]
         requests = [request for _, _, own in jobs for request in own]
@@ -89,6 +107,7 @@ class Grading:
         judge_texts = {gap: texts[name] for gap, name in context.items()}
 
         def prompt(file: str) -> JudgePrompt:
+            """Load a judge prompt with the texts of this use case."""
             return JudgePrompt(file, judge_texts, case_variables)
 
         graders: list[Grader] = []

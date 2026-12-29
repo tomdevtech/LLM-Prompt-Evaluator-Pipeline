@@ -62,7 +62,11 @@ class EvalConfig:
     def load(cls, file: Path | str | None = None) -> "EvalConfig":
         """Read the use case, add the central settings and check everything.
 
-        Without `file`, the `usecase` from `config.yaml` is used.
+        Args:
+            file: The use case file. Without it, `usecase` from `config.yaml` is used.
+
+        Returns:
+            The checked settings.
 
         Raises:
             ValueError: If a setting is missing or unknown.

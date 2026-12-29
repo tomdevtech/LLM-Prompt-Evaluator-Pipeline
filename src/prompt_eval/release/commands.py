@@ -17,7 +17,12 @@ from prompt_eval.settings.config import EvalConfig
 
 
 def add_commands(commands: argparse._SubParsersAction, shared: argparse.ArgumentParser) -> None:
-    """Add the commands to the main parser of `python -m prompt_eval`. `shared` holds the common options."""
+    """Add the commands for steps 5 and 6 to the main parser.
+
+    Args:
+        commands: The commands of `python -m prompt_eval`.
+        shared: The options that all commands have.
+    """
     compare = commands.add_parser("compare", parents=[shared], help="what changed between two runs?")
     compare.add_argument("runs", type=Path, nargs="*", help="old and new run, default: the two latest")
     compare.add_argument("--judge", action="store_true", help="also let the judge choose the better answers")
@@ -47,7 +52,19 @@ def _config_and_run(args: argparse.Namespace) -> tuple[EvalConfig, Path]:
 
 
 def compare_runs(config: EvalConfig, folders: list[Path], judge: bool) -> int:
-    """Print the changes between two runs."""
+    """Print the changes between two runs.
+
+    Args:
+        config: The settings of the use case.
+        folders: Old and new run, empty for the two latest.
+        judge: Also let the judge choose the better answers.
+
+    Returns:
+        The exit code, always 0.
+
+    Raises:
+        ValueError: If the number of runs is wrong or they are not comparable.
+    """
     if len(folders) not in (0, 2):
         raise ValueError("compare needs two runs, or none for the two latest")
     old, new = (RunResult.load(folder) for folder in folders or latest_runs(config, 2))
@@ -59,11 +76,22 @@ def compare_runs(config: EvalConfig, folders: list[Path], judge: bool) -> int:
 
 
 def check_gate(config: EvalConfig, run_folder: Path) -> int:
-    """Compare a run with the baseline and apply the rules."""
+    """Compare a run with the baseline and apply the rules.
+
+    Args:
+        config: The settings of the use case.
+        run_folder: The folder of the run.
+
+    Returns:
+        The exit code: 0 if the gate is passed, otherwise 1.
+
+    Raises:
+        ValueError: If there is no baseline or the runs are not comparable.
+    """
     if config.baseline is None:
         raise ValueError(f"{config.name}: the setting 'baseline' is missing")
     if not config.baseline.exists():
-        raise ValueError(f"no baseline yet, create it with: python -m prompt_eval baseline")
+        raise ValueError("no baseline yet, create it with: python -m prompt_eval baseline")
     comparison = Comparison(Scorecard.load(config.baseline), Scorecard.from_run(RunResult.load(run_folder)))
     print(comparison.to_text())
     broken = Gate(GateRules.from_config(config.gate)).check(comparison)
@@ -74,7 +102,19 @@ def check_gate(config: EvalConfig, run_folder: Path) -> int:
 
 
 def set_baseline(config: EvalConfig, run_folder: Path, force: bool) -> int:
-    """Save the run as baseline. An existing baseline is only replaced if the gate is passed."""
+    """Save the run as baseline. An existing baseline is only replaced if the gate is passed.
+
+    Args:
+        config: The settings of the use case.
+        run_folder: The folder of the run.
+        force: Skip the gate.
+
+    Returns:
+        The exit code: 0 if the baseline was saved, otherwise 1.
+
+    Raises:
+        ValueError: If the config names no baseline file or the runs are not comparable.
+    """
     if config.baseline is None:
         raise ValueError(f"{config.name}: the setting 'baseline' is missing")
     if config.baseline.exists() and not force and check_gate(config, run_folder) != 0:
@@ -85,7 +125,21 @@ def set_baseline(config: EvalConfig, run_folder: Path, force: bool) -> int:
 
 
 def keep_failures(config: EvalConfig, run_folder: Path, chosen: list[str]) -> int:
-    """List the failed cases. Only the ones chosen by a human are saved, because graders can be wrong."""
+    """List the failed cases, or save the chosen ones as regressions.
+
+    Only cases chosen by a human are saved, because graders can be wrong.
+
+    Args:
+        config: The settings of the use case.
+        run_folder: The folder of the run.
+        chosen: Ids of the cases to keep, empty to list all failed cases.
+
+    Returns:
+        The exit code, always 0.
+
+    Raises:
+        ValueError: If a chosen case did not fail or the config names no file.
+    """
     run = RunResult.load(run_folder)
     failed: dict[str, list[str]] = {}
     for grade in run.grades:

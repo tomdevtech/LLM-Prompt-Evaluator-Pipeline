@@ -37,7 +37,11 @@ class RunResult:
         return f"{self.name}/{self.created}_{self.prompt_version}"
 
     def save(self, folder: Path) -> None:
-        """Write `answers.json` and, once there are grades, `grades.json`."""
+        """Write `answers.json` and, once there are grades, `grades.json`.
+
+        Args:
+            folder: The folder of the run. Created if it does not exist.
+        """
         folder.mkdir(parents=True, exist_ok=True)
         data = asdict(self)
         grades = data.pop("grades")
@@ -47,7 +51,14 @@ class RunResult:
 
     @classmethod
     def load(cls, folder: Path) -> "RunResult":
-        """Read a saved run. Works with or without grades."""
+        """Read a saved run. Works with or without grades.
+
+        Args:
+            folder: The folder of the run.
+
+        Returns:
+            The saved run.
+        """
         data = json.loads((folder / "answers.json").read_text(encoding="utf-8"))
         data["answers"] = [Answer(**{**row, "case": Case(**row["case"])}) for row in data["answers"]]
         file = folder / "grades.json"

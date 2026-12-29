@@ -21,7 +21,11 @@ from prompt_eval.reporting.report import Report
 
 
 def main() -> int:
-    """Run the chosen command and return the exit code."""
+    """Run the chosen command.
+
+    Returns:
+        The exit code, see the top of this file.
+    """
     sys.stdout.reconfigure(encoding="utf-8")  # so that all languages can be printed on Windows
     parser = argparse.ArgumentParser(prog="prompt_eval", description="Evaluate a prompt version.")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -44,7 +48,7 @@ def main() -> int:
     except (ValueError, OSError) as error:  # wrong settings or missing files: a short message is enough
         print("Error:", error, file=sys.stderr)
         return 2
-    except Exception:
+    except Exception:  # noqa: BLE001 - a crash is reported as exit code 2
         traceback.print_exc()
         return 2
     if all(answer.error for answer in result.answers):

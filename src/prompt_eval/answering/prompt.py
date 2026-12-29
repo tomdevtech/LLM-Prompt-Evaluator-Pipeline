@@ -24,7 +24,7 @@ class PromptBuilder:
             ValueError: If the prompt has a gap that nobody fills, or no gap for the question.
         """
         source = prompt.read_text(encoding="utf-8")
-        environment = Environment()
+        environment = Environment()  # noqa: S701 - prompts are plain text, not HTML
         gaps = meta.find_undeclared_variables(environment.parse(source))
         if question_variable not in gaps:
             raise ValueError(f"{prompt}: no gap for the question, expected {{{{ {question_variable} }}}}")
@@ -36,10 +36,24 @@ class PromptBuilder:
 
     @classmethod
     def from_config(cls, config: EvalConfig) -> "PromptBuilder":
-        """Create the builder with the settings of a use case."""
+        """Create the builder with the settings of a use case.
+
+        Args:
+            config: The settings of the use case.
+
+        Returns:
+            The builder with the loaded prompt.
+        """
         return cls(config.prompt, config.context_files, config.question_variable, config.case_variables)
 
     def build(self, case: Case) -> str:
-        """Put question, context and fixed texts into the template."""
+        """Put question, context and fixed texts into the template.
+
+        Args:
+            case: The test case.
+
+        Returns:
+            The finished prompt.
+        """
         values = {**self.fixed_texts, **case.context, self.question_variable: case.question}
         return self.template.render(values)

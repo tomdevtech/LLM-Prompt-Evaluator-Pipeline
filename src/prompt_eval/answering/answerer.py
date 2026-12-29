@@ -32,18 +32,38 @@ class Answerer:
     """Creates one answer per case."""
 
     def __init__(self, builder: PromptBuilder, model: Model):
-        """Remember which prompt and which model to use."""
+        """Remember which prompt and which model to use.
+
+        Args:
+            builder: Builds the finished prompts.
+            model: Writes the answers.
+        """
         self.builder = builder
         self.model = model
 
     @classmethod
     def from_config(cls, config: EvalConfig) -> "Answerer":
-        """Create everything needed from the settings of a use case."""
+        """Create everything needed from the settings of a use case.
+
+        Args:
+            config: The settings of the use case.
+
+        Returns:
+            The answerer, ready to use.
+        """
         model = create_model(config.model, config.engine, config.promptfoo_folder)
         return cls(PromptBuilder.from_config(config), model)
 
     def run(self, cases: list[Case], repeats: int = 1) -> list[Answer]:
-        """Ask the model for every case, several times if wanted. A failed call is noted, the run continues."""
+        """Ask the model for every case. A failed call is noted in the answer, the run continues.
+
+        Args:
+            cases: The test cases.
+            repeats: How often every case is answered.
+
+        Returns:
+            One answer per case and repetition.
+        """
         print("Answering")
         rounds = [(case, repeat) for repeat in range(1, repeats + 1) for case in cases]
         replies = self.model.run([Request(case.id, self.builder.build(case)) for case, _ in rounds])

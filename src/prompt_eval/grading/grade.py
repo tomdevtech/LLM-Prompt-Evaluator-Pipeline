@@ -40,20 +40,40 @@ class Grader(ABC):
     must_pass: bool = True
 
     def requests(self, answer: Answer) -> list[Request]:
-        """Return the questions for the judge. Code graders have none."""
+        """Collect the questions for the judge. Code graders have none.
+
+        Args:
+            answer: The answer to grade.
+
+        Returns:
+            One request per question.
+        """
         return []
 
     @abstractmethod
     def grade(self, answer: Answer, replies: list[Reply]) -> list[Grade]:
-        """Grade one answer. Returns a list, because one grader can check several things.
+        """Grade one answer.
 
         Args:
-            answer: The answer.
+            answer: The answer to grade.
             replies: What the judge said, one reply per request.
+
+        Returns:
+            The grades. It is a list, because one grader can check several things.
         """
 
     def verdict(self, answer: Answer, passed: bool | None, reason: str, **values) -> Grade:
-        """Create a grade with everything that is the same for this grader."""
+        """Create a grade with everything that is the same for this grader.
+
+        Args:
+            answer: The graded answer.
+            passed: True or False, None if there was nothing to check or the judge failed.
+            reason: Why the grader decided like this.
+            **values: Other fields of `Grade`, e.g. `score`.
+
+        Returns:
+            The finished grade.
+        """
         defaults = {"grader": self.name, "must_pass": self.must_pass}
         return Grade(
             case_id=answer.case.id,

@@ -14,6 +14,9 @@ def create_model(settings: dict, engine: str, folder: Path) -> Model:
         settings: Name and options of the model.
         engine: `python` or `promptfoo`.
         folder: Where promptfoo puts its files.
+
+    Returns:
+        The model, ready to use.
     """
     if engine == "promptfoo":
         return PromptfooModel(settings, folder)

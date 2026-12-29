@@ -4,7 +4,7 @@ Evaluates **prompt versions**, not models. It loads a dataset, lets a local mode
 
 The prompt is the only variable. Model, temperature, test data and judge stay fixed.
 
-**Contents:** [Setup](#setup) · [Guide](#guide) · [Settings](#settings) · [Add your own use case](#add-your-own-use-case) · [Architecture](#architecture) · [Data flow](#data-flow) · [Repo structure](#repo-structure) · [Workflow](#workflow-in-6-steps) · [Grading methods](#grading-methods) · [Sources](#data-sources-e-commerce)
+**Contents:** [Setup](#setup) · [Guide](#guide) · [Settings](#settings) · [Add your own use case](#add-your-own-use-case) · [Architecture](#architecture) · [Data flow](#data-flow) · [Tests](#tests) · [Repo structure](#repo-structure) · [Workflow](#workflow-in-6-steps) · [Grading methods](#grading-methods) · [Sources](#data-sources-e-commerce)
 
 ## Setup
 
@@ -12,7 +12,7 @@ The prompt is the only variable. Model, temperature, test data and judge stay fi
 2. Install the Python packages. The notebooks also need `pandas` and `ipykernel`.
 
    ```powershell
-   python -m pip install ollama jinja2 pyyaml
+   python -m pip install -r requirements.txt
    ```
 
 3. Load the two models. One writes the answers, the other one grades them.
@@ -249,12 +249,36 @@ flowchart TD
 - The baseline contains only verdicts, no texts from the dataset.
 - Prompts and answers stay on this computer, because both models run locally.
 
+## Tests
+
+The tests check the program and the files of the use cases. They use fake models, so Ollama is not needed. They say nothing about the quality of a prompt.
+
+```powershell
+python -m pip install -r requirements.txt -r requirements-dev.txt
+python -m ruff check .
+python -m pytest
+python -m pip_audit -r requirements.txt -r requirements-dev.txt
+```
+
+| Check | Finds |
+|---|---|
+| `ruff` | Unclean code, missing docstrings, risky code |
+| `pytest` | Broken logic, wrong settings, dataset and prompt files that do not fit together |
+| `pip-audit` | Packages with known vulnerabilities |
+
+GitHub runs all of them for every push and pull request, and also checks that the program starts.
+
 ## Repo structure
 
 ```
 LLM-Prompt-Evaluator-Pipeline/
 ├── README.md
 ├── config.yaml                       # central settings: use case, models, engine, limits, gate
+├── requirements.txt                  # packages for the program
+├── requirements-dev.txt              # packages for linter and tests
+├── pyproject.toml                    # settings for linter and tests
+├── .github/workflows/tests.yml       # linter and tests on GitHub
+├── tests/                            # tests of the program, without a real model
 ├── docs/
 │   ├── adr/                          # why we decided things the way we did
 │   └── technical/                    # how it works in detail

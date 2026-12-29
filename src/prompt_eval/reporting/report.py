@@ -35,7 +35,11 @@ class Report:
         return bool(self.errors) or any(grade.must_pass and grade.passed is False for grade in self.result.grades)
 
     def build(self) -> str:
-        """Return the complete report."""
+        """Put all sections together.
+
+        Returns:
+            The complete report as Markdown.
+        """
         parts = [
             self._summary(),
             self._errors(),

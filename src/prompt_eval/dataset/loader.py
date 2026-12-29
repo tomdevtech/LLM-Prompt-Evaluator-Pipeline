@@ -13,7 +13,7 @@ from prompt_eval.dataset.case import Case
 class DatasetLoader:
     """Reads a dataset file and turns every row into a `Case`."""
 
-    FIELDS = {"id", "question", "expected", "reference", "context"}
+    FIELDS = frozenset({"id", "question", "expected", "reference", "context"})
 
     def load(self, file: Path | str, fields: dict) -> list[Case]:
         """Load all cases of one file.
@@ -22,6 +22,9 @@ class DatasetLoader:
             file: A `.yaml`, `.yml`, `.json`, `.jsonl` or `.csv` file with one entry per case.
             fields: Which column belongs to which field, e.g. `{"question": "instruction"}`.
                 `context` takes a list of columns. Only `question` is required.
+
+        Returns:
+            One case per entry, in the order of the file.
 
         Raises:
             ValueError: If the mapping does not fit the file, a question is empty or an id appears twice.
@@ -34,7 +37,17 @@ class DatasetLoader:
         return cases
 
     def load_all(self, datasets: list[dict]) -> list[Case]:
-        """Load several files, each with its own mapping, into one list."""
+        """Load several files, each with its own mapping, into one list.
+
+        Args:
+            datasets: One entry per file with `file` and `fields`, see `load`.
+
+        Returns:
+            The cases of all files, in the given order.
+
+        Raises:
+            ValueError: If a file is wrong or an id appears in more than one file.
+        """
         cases = [case for dataset in datasets for case in self.load(dataset["file"], dataset["fields"])]
         self._check_ids(cases, "all datasets")
         return cases
@@ -74,6 +87,7 @@ class DatasetLoader:
         """Apply the mapping to one row. Without an id, the row number is used."""
 
         def value(name: str):
+            """Return the value of one of our fields, None if it is not mapped."""
             return row.get(fields[name]) if name in fields else None
 
         question = str(value("question") or "").strip()

@@ -11,7 +11,17 @@ class NotComparable(ValueError):
 
 @dataclass(frozen=True)
 class Change:
-    """Old and new verdicts of one grader, or of whole cases."""
+    """Old and new verdicts of one grader, or of whole cases.
+
+    Attributes:
+        name: Name of the grader.
+        must_pass: Whether a failure fails the whole case.
+        total: How many cases were compared.
+        old_passed: How many of them passed in the old run.
+        new_passed: How many of them passed in the new run.
+        newly_failed: Ids of the cases that only passed in the old run.
+        newly_fixed: Ids of the cases that only passed in the new run.
+    """
 
     name: str
     must_pass: bool
@@ -27,6 +37,10 @@ class Comparison:
 
     def __init__(self, old: Scorecard, new: Scorecard):
         """Check that only the prompt changed.
+
+        Args:
+            old: The run to compare with, e.g. the baseline.
+            new: The run with the changed prompt.
 
         Raises:
             NotComparable: If model, graders or cases do not match.
@@ -56,7 +70,7 @@ class Comparison:
         elif not (old.grading and new.grading):
             self.warnings.append("grading settings are not saved, so a changed judge would go unnoticed")
         if missing := set(old.cases) - set(new.cases):
-            problems.append(f"{len(missing)} cases are missing in the new run, e.g. {sorted(missing)[0]}")
+            problems.append(f"{len(missing)} cases are missing in the new run, e.g. {min(missing)}")
         if changed := [case for case in old.cases if new.cases.get(case, old.cases[case]) != old.cases[case]]:
             problems.append(f"{len(changed)} cases were edited, e.g. {changed[0]}")
         if missing := set(old.must_pass) - set(new.must_pass):
@@ -71,7 +85,11 @@ class Comparison:
             self.warnings.append(f"new graders are not part of the comparison: {sorted(added)}")
 
     def graders(self) -> list[Change]:
-        """The change per grader. Only cases that were graded in both runs count."""
+        """Compare every grader. Only cases that were graded in both runs count.
+
+        Returns:
+            One change per grader of the old run.
+        """
         changes = []
         for grader, must_pass in self.old.must_pass.items():
             verdicts = {case: (self.old.passed(case, grader), self.new.passed(case, grader)) for case in self.cases}
@@ -80,11 +98,14 @@ class Comparison:
         return changes
 
     def overall(self, only: list[str] | None = None, strict: bool = False) -> Change:
-        """The change of whole cases, judged by the must-pass graders both runs share.
+        """Compare whole cases, judged by the must-pass graders both runs share.
 
         Args:
             only: Limit it to these cases, e.g. the critical ones.
             strict: Every repeat has to pass, not just most of them.
+
+        Returns:
+            The change of all chosen cases.
         """
         verdicts = {}
         for case in self.cases if only is None else only:
@@ -108,7 +129,11 @@ class Comparison:
         )
 
     def to_text(self) -> str:
-        """Readable summary for the terminal."""
+        """Summarise the comparison for the terminal.
+
+        Returns:
+            A table with all graders and the cases that changed.
+        """
         lines = [f"{self.old.prompt_version} ({self.old.created}) -> {self.new.prompt_version} ({self.new.created})"]
         lines += [f"Warning: {warning}" for warning in self.warnings]
         lines.append(f"\n{'grader':<24}{'old':>9}{'new':>9}{'fixed':>7}{'failed':>8}")

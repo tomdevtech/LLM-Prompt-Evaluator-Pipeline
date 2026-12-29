@@ -13,12 +13,27 @@ class RegressionFile:
     HEADER = "# Failed cases, added with 'python -m prompt_eval regressions'. Checked by a human before adding.\n"
 
     def __init__(self, file: Path | str, note: str = ""):
-        """Set the file and a note for its first lines, e.g. the source and licence of the texts."""
+        """Set the file.
+
+        Args:
+            file: The YAML file. It is created with the first case.
+            note: Text for its first lines, e.g. the source and licence of the texts.
+        """
         self.file = Path(file)
         self.note = note
 
     def add(self, cases: list[Case]) -> list[str]:
-        """Add cases that are not in the file yet and return their ids."""
+        """Add the cases that are not in the file yet.
+
+        Args:
+            cases: The cases to keep.
+
+        Returns:
+            The ids of the added cases.
+
+        Raises:
+            ValueError: If a context name of a case is reserved.
+        """
         text = self.file.read_text(encoding="utf-8") if self.file.exists() else ""
         rows = yaml.safe_load(text) or []
         known = {row["id"] for row in rows}

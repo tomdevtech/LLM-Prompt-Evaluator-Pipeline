@@ -18,6 +18,12 @@ def run_evaluation(config_file: Path | str | None = None, limit: int | None = No
     Args:
         config_file: The settings of the use case. Without it, `usecase` in config.yaml decides.
         limit: Only use the first N cases. Without it, the config decides.
+
+    Returns:
+        The graded run.
+
+    Raises:
+        ValueError: If a setting, prompt or dataset is wrong.
     """
     config = EvalConfig.load(config_file)
     grading = Grading.from_config(config)  # before the long run, so that typos show up immediately
@@ -31,14 +37,36 @@ def run_evaluation(config_file: Path | str | None = None, limit: int | None = No
 
 
 def grade_run(config_file: Path | str | None = None, folder: Path | str | None = None) -> RunResult:
-    """Grade the saved answers of a run again, by default the latest. Replaces its grades and report."""
+    """Grade the saved answers of a run again and replace its grades and report.
+
+    Args:
+        config_file: The settings of the use case. Without it, `usecase` in config.yaml decides.
+        folder: The folder of the run. Without it, the latest run is used.
+
+    Returns:
+        The run with its new grades.
+
+    Raises:
+        ValueError: If a setting is wrong or there is no saved run.
+    """
     config = EvalConfig.load(config_file)
     folder = Path(folder) if folder else latest_runs(config)[-1]
     return _grade(RunResult.load(folder), Grading.from_config(config), config, folder)
 
 
 def latest_runs(config: EvalConfig, count: int = 1) -> list[Path]:
-    """Return the folders of the latest runs of the use case, the newest last."""
+    """Find the latest runs of the use case.
+
+    Args:
+        config: The settings of the use case.
+        count: How many runs are needed.
+
+    Returns:
+        The folders of the runs, the newest last.
+
+    Raises:
+        ValueError: If there are not enough saved runs.
+    """
     folders = sorted(file.parent for file in (config.results_folder / config.name).glob("*/answers.json"))
     if len(folders) < count:
         raise ValueError(f"{config.name}: found {len(folders)} saved runs, needed {count}")

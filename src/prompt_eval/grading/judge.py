@@ -17,7 +17,7 @@ class JudgePrompt:
     and `question` (what the judge has to decide). All others come from the config.
     """
 
-    BUILT_IN = {"message", "answer", "expected", "question"}
+    BUILT_IN = frozenset({"message", "answer", "expected", "question"})
 
     def __init__(
         self,
@@ -38,7 +38,7 @@ class JudgePrompt:
             ValueError: If the prompt has a gap that nobody fills.
         """
         source = Path(file).read_text(encoding="utf-8")
-        environment = Environment()
+        environment = Environment()  # noqa: S701 - prompts are plain text, not HTML
         gaps = meta.find_undeclared_variables(environment.parse(source))
         if unknown := gaps - self.BUILT_IN - set(texts) - case_variables - extra:
             raise ValueError(f"{file}: nothing in the config fills the gaps {sorted(unknown)}")
@@ -47,7 +47,16 @@ class JudgePrompt:
         self.case_variables = case_variables
 
     def build(self, answer: Answer, question: str = "", **extra: str) -> str:
-        """Fill all gaps for one answer."""
+        """Fill all gaps for one answer.
+
+        Args:
+            answer: The answer to grade.
+            question: What the judge has to decide.
+            **extra: Values for the gaps named in `extra` of the constructor.
+
+        Returns:
+            The finished prompt.
+        """
         case = answer.case
         return self.template.render(
             {
@@ -68,18 +77,38 @@ class JudgeGrader(Grader):
     method = "judge"
 
     def __init__(self, prompt: JudgePrompt):
-        """Remember the prompt."""
+        """Remember the prompt.
+
+        Args:
+            prompt: The prompt for the judge.
+        """
         self.prompt = prompt
 
     def request(self, answer: Answer, question: str, verdict: dict) -> Request:
-        """Build one question. `verdict` is the JSON schema of what the judge has to decide."""
+        """Build one question for the judge.
+
+        Args:
+            answer: The answer to grade.
+            question: What the judge has to decide.
+            verdict: JSON schema of the fields that the judge has to fill, without the reason.
+
+        Returns:
+            The request with prompt and reply format.
+        """
         properties = {"reason": {"type": "string"}, **verdict}  # the reason first, so the judge thinks first
         schema = {"type": "object", "properties": properties, "required": list(properties)}
         return Request(answer.case.id, self.prompt.build(answer, question), schema)
 
     @staticmethod
     def read(reply: Reply) -> dict:
-        """Read the verdict. If the judge failed, `passed` is None, so a long run continues."""
+        """Read the verdict. If the judge failed, `passed` is None, so a long run continues.
+
+        Args:
+            reply: The reply of the judge.
+
+        Returns:
+            The fields of the reply, at least `reason`.
+        """
         if reply.error:
             return {"passed": None, "reason": f"judge failed: {reply.error}"}
         try:
@@ -108,12 +137,27 @@ class CriterionJudge(JudgeGrader):
         self.extra_fields = extra_fields
 
     def requests(self, answer: Answer) -> list[Request]:
-        """Ask the question once."""
+        """Ask the question once.
+
+        Args:
+            answer: The answer to grade.
+
+        Returns:
+            Exactly one request.
+        """
         extra = {name: {"type": "string"} for name in self.extra_fields}
         return [self.request(answer, self.question, {**extra, "passed": {"type": "boolean"}})]
 
     def grade(self, answer: Answer, replies: list[Reply]) -> list[Grade]:
-        """Take over the verdict."""
+        """Take over the verdict.
+
+        Args:
+            answer: The answer to grade.
+            replies: The reply to the question.
+
+        Returns:
+            Exactly one grade.
+        """
         reply = self.read(replies[0])
         reason = reply["reason"]
         if self.extra_fields and reply["passed"] is not None:
@@ -127,14 +171,29 @@ class ExpectationJudge(JudgeGrader):
     name = "expected"
 
     def requests(self, answer: Answer) -> list[Request]:
-        """Ask one question per expectation."""
+        """Ask one question per expectation.
+
+        Args:
+            answer: The answer to grade.
+
+        Returns:
+            One request per expectation.
+        """
         return [
             self.request(answer, f"Does the answer meet this expectation: {text}?", {"passed": {"type": "boolean"}})
             for text in answer.case.expected
         ]
 
     def grade(self, answer: Answer, replies: list[Reply]) -> list[Grade]:
-        """Take over one verdict per expectation."""
+        """Take over one verdict per expectation.
+
+        Args:
+            answer: The answer to grade.
+            replies: One reply per expectation.
+
+        Returns:
+            The grades `expected_1`, `expected_2` and so on.
+        """
         verdicts = [self.read(reply) for reply in replies]
         return [
             self.verdict(answer, verdict["passed"], verdict["reason"], grader=f"expected_{number}")
@@ -149,16 +208,36 @@ class ScoreJudge(JudgeGrader):
     must_pass = False
 
     def __init__(self, prompt: JudgePrompt, min_score: int):
-        """Set the lowest mark that still passes."""
+        """Set prompt and limit.
+
+        Args:
+            prompt: The prompt for the mark.
+            min_score: The lowest mark that still passes.
+        """
         super().__init__(prompt)
         self.min_score = min_score
 
     def requests(self, answer: Answer) -> list[Request]:
-        """Ask for the mark."""
+        """Ask for the mark.
+
+        Args:
+            answer: The answer to grade.
+
+        Returns:
+            Exactly one request.
+        """
         return [self.request(answer, "", {"score": {"type": "integer", "minimum": 1, "maximum": 10}})]
 
     def grade(self, answer: Answer, replies: list[Reply]) -> list[Grade]:
-        """Compare the mark with the minimum."""
+        """Compare the mark with the minimum.
+
+        Args:
+            answer: The answer to grade.
+            replies: The reply with the mark.
+
+        Returns:
+            Exactly one grade with `score`.
+        """
         reply = self.read(replies[0])
         score = reply.get("score")
         passed = None if score is None else score >= self.min_score

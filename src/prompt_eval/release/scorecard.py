@@ -38,7 +38,14 @@ class Scorecard:
 
     @classmethod
     def from_run(cls, run: RunResult) -> "Scorecard":
-        """Summarise a run. A failed model call counts as a failed grader named `answered`."""
+        """Summarise a run. A failed model call counts as a failed grader named `answered`.
+
+        Args:
+            run: The run with its grades.
+
+        Returns:
+            The verdicts without any texts.
+        """
         collected: dict[str, dict[str, list]] = defaultdict(lambda: defaultdict(list))
         must_pass = {"answered": True}
         for answer in run.answers:
@@ -62,17 +69,37 @@ class Scorecard:
 
     @classmethod
     def load(cls, file: Path) -> "Scorecard":
-        """Read a committed baseline."""
+        """Read a committed baseline.
+
+        Args:
+            file: The baseline file.
+
+        Returns:
+            The saved scorecard.
+        """
         return cls(**json.loads(Path(file).read_text(encoding="utf-8")))
 
     def save(self, file: Path) -> None:
-        """Write the scorecard, e.g. as the new baseline. Git keeps the old versions."""
+        """Write the scorecard, e.g. as the new baseline. Git keeps the old versions.
+
+        Args:
+            file: The file to write. Missing folders are created.
+        """
         file = Path(file)
         file.parent.mkdir(parents=True, exist_ok=True)
         file.write_text(json.dumps(asdict(self), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
     def passed(self, case: str, grader: str, strict: bool = False) -> bool | None:
-        """Did more than half of the repeats pass? With `strict`, all of them must."""
+        """Decide whether a grader passed a case.
+
+        Args:
+            case: Id of the case.
+            grader: Name of the grader.
+            strict: All repeats must pass, not just more than half of them.
+
+        Returns:
+            True or False, None if it was not graded.
+        """
         share = self.verdicts.get(case, {}).get(grader)
         if share is None:
             return None

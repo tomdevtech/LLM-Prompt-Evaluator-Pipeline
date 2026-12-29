@@ -28,7 +28,17 @@ class GateRules:
 
     @classmethod
     def from_config(cls, settings: dict) -> "GateRules":
-        """Read the rules and find typos."""
+        """Read the rules and find typos.
+
+        Args:
+            settings: The `gate` section of the config.
+
+        Returns:
+            The rules. What is not set keeps its default.
+
+        Raises:
+            ValueError: If a rule is unknown.
+        """
         if unknown := set(settings) - {rule.name for rule in fields(cls)}:
             raise ValueError(f"unknown gate rules: {sorted(unknown)}")
         return cls(**settings)
@@ -38,11 +48,22 @@ class Gate:
     """Decides whether a run passes."""
 
     def __init__(self, rules: GateRules):
-        """Remember the rules."""
+        """Remember the rules.
+
+        Args:
+            rules: When a run is good enough.
+        """
         self.rules = rules
 
     def check(self, comparison: Comparison) -> list[str]:
-        """Return every broken rule. An empty list means that the gate is passed."""
+        """Apply all rules.
+
+        Args:
+            comparison: The new run compared with the baseline.
+
+        Returns:
+            Every broken rule. An empty list means that the gate is passed.
+        """
         rules = self.rules
         broken = []
         overall = comparison.overall()

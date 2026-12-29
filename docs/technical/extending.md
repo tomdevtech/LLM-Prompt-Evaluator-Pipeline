@@ -65,7 +65,14 @@ Add a `case` for the file extension in `DatasetLoader._read` in `src/prompt_eval
 
 ## After every change
 
-There are no automated tests yet. Check at least:
+Add a test in `tests/`, then run linter and tests:
+
+```powershell
+python -m ruff check .
+python -m pytest
+```
+
+The tests use fake models. Also try the change with the real ones:
 
 ```powershell
 $env:PYTHONPATH = "src"

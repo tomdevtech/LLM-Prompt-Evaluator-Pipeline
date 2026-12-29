@@ -3,6 +3,7 @@
 import json
 from collections import Counter
 from dataclasses import dataclass
+from typing import ClassVar
 
 from prompt_eval.answering.answerer import Answer
 from prompt_eval.grading.judge import JudgePrompt
@@ -14,7 +15,13 @@ from prompt_eval.settings.config import EvalConfig
 
 @dataclass(frozen=True)
 class Winner:
-    """Result for one answer. `version` is `old`, `new` or `tie`, None if the judge failed."""
+    """Which version gave the better answer to one case.
+
+    Attributes:
+        case_id: Id of the test case.
+        version: `old`, `new` or `tie`, None if the judge failed.
+        reason: Why the judge decided like this.
+    """
 
     case_id: str
     version: str | None
@@ -24,20 +31,31 @@ class Winner:
 class PairwiseJudge:
     """Asks twice per case with swapped order, because judges often prefer one position."""
 
-    SCHEMA = {
+    SCHEMA: ClassVar[dict] = {
         "type": "object",
         "properties": {"reason": {"type": "string"}, "winner": {"type": "string", "enum": ["1", "2", "tie"]}},
         "required": ["reason", "winner"],
     }
 
     def __init__(self, model: Model, prompt: JudgePrompt):
-        """Remember the judge and its prompt."""
+        """Remember the judge and its prompt.
+
+        Args:
+            model: The judge model.
+            prompt: The prompt with the gaps `answer_1` and `answer_2`.
+        """
         self.model = model
         self.prompt = prompt
 
     @classmethod
     def from_config(cls, config: EvalConfig) -> "PairwiseJudge":
         """Create it from `grading.judge` of the use case.
+
+        Args:
+            config: The settings of the use case.
+
+        Returns:
+            The judge, ready to use.
 
         Raises:
             ValueError: If there is no prompt for the comparison.
@@ -53,7 +71,15 @@ class PairwiseJudge:
         return cls(create_model(settings["model"], config.engine, config.promptfoo_folder), prompt)
 
     def compare(self, old: RunResult, new: RunResult) -> list[Winner]:
-        """Compare all answers that exist in both runs. A version only wins if it wins in both orders."""
+        """Compare all answers that exist in both runs. A version only wins if it wins in both orders.
+
+        Args:
+            old: The old run.
+            new: The new run.
+
+        Returns:
+            One result per compared answer.
+        """
         new_answers = {(answer.case.id, answer.repeat): answer for answer in new.answers if not answer.error}
         pairs = [
             (answer, new_answers[answer.case.id, answer.repeat])
@@ -91,7 +117,14 @@ class PairwiseJudge:
 
     @staticmethod
     def to_text(winners: list[Winner]) -> str:
-        """Readable summary for the terminal."""
+        """Summarise the results for the terminal.
+
+        Args:
+            winners: The results of `compare`.
+
+        Returns:
+            Every decided case and the totals.
+        """
         lines = [f"{w.case_id}: {w.version or 'not graded'} | {w.reason}" for w in winners if w.version != "tie"]
         count = Counter(winner.version for winner in winners)
         lines.append(f"\nJudge: old wins {count['old']}, new wins {count['new']}, tie {count['tie']}")

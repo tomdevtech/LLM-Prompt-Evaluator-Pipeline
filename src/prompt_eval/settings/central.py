@@ -10,12 +10,16 @@ CENTRAL_FILE = Path("config.yaml")
 class CentralConfig:
     """The settings that all use cases share. Values of the use case always win."""
 
-    SECTIONS = {"usecase", "model", "judge_model", "run", "limits", "gate"}
-    RUN = {"engine", "repeats", "limit", "results_folder"}
-    LIMITS = {"max_words", "max_seconds", "min_score"}
+    SECTIONS = frozenset({"usecase", "model", "judge_model", "run", "limits", "gate"})
+    RUN = frozenset({"engine", "repeats", "limit", "results_folder"})
+    LIMITS = frozenset({"max_words", "max_seconds", "min_score"})
 
     def __init__(self, data: dict, file: Path | str = CENTRAL_FILE):
         """Remember the settings and find typos.
+
+        Args:
+            data: The content of the file.
+            file: Where it comes from, shown in error messages.
 
         Raises:
             ValueError: If a setting is unknown.
@@ -36,11 +40,28 @@ class CentralConfig:
 
     @classmethod
     def load(cls, file: Path = CENTRAL_FILE) -> "CentralConfig":
-        """Read the file. Without it, the use case has to contain everything itself."""
+        """Read the file. Without it, the use case has to contain everything itself.
+
+        Args:
+            file: The central settings file.
+
+        Returns:
+            The central settings, empty if the file does not exist.
+
+        Raises:
+            ValueError: If a setting is unknown.
+        """
         return cls(yaml.safe_load(file.read_text(encoding="utf-8")) or {}, file) if file.exists() else cls({})
 
     def apply(self, usecase: dict) -> dict:
-        """Return the settings of the use case, completed with the central ones."""
+        """Complete the settings of a use case with the central ones.
+
+        Args:
+            usecase: The content of the use case file. It is not changed.
+
+        Returns:
+            The combined settings. Values of the use case win.
+        """
         data = {**{name: value for name, value in self.run.items() if value is not None}, **usecase}
         if model := {**self.model, **(usecase.get("model") or {})}:
             data["model"] = model

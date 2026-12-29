@@ -17,12 +17,27 @@ class PromptfooModel(Model):
     """Lets promptfoo call the local model. Needs Node.js."""
 
     def __init__(self, settings: dict, folder: Path):
-        """Remember the model settings and the folder for the generated files."""
+        """Remember the settings.
+
+        Args:
+            settings: Name and options of the model.
+            folder: Where the generated files are saved.
+        """
         self.settings = settings
         self.folder = folder
 
     def run(self, requests: list[Request]) -> list[Reply]:
-        """Start promptfoo once per reply format, because it only accepts one format per model."""
+        """Start promptfoo once per reply format, because it only accepts one format per model.
+
+        Args:
+            requests: The prompts to send.
+
+        Returns:
+            One reply per request, in the same order.
+
+        Raises:
+            RuntimeError: If Node.js is missing or promptfoo wrote no result.
+        """
         groups: dict[str, list[int]] = {}
         for index, request in enumerate(requests):
             groups.setdefault(json.dumps(request.schema), []).append(index)
@@ -70,8 +85,15 @@ class PromptfooModel(Model):
         command = [npx, "-y", f"promptfoo@{VERSION}", "eval", "-c", config_name, "-o", result_name]
         command += ["-j", "1", "--no-cache", "--no-table"]
         env = {**os.environ, "PROMPTFOO_DISABLE_TELEMETRY": "1", "PROMPTFOO_DISABLE_UPDATE": "1"}
-        process = subprocess.run(
-            command, cwd=self.folder, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace"
+        process = subprocess.run(  # noqa: S603 - fixed command, prompts are only passed in a file
+            command,
+            cwd=self.folder,
+            env=env,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            check=False,  # a failed assertion also gives an error code, so only the result file counts
         )
         return process.stdout + process.stderr
 
