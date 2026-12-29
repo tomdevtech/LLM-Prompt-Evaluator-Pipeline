@@ -1,0 +1,90 @@
+# "today" is only set where it affects the correct answer.
+
+- id: return_day_14
+  today: "Monday, 2027-03-15, 10:00"
+  message: "Ich habe meinen Toaster am 1. März bekommen. Kann ich ihn noch zurückschicken und was kostet das?"
+  expected:
+    - Says that the return is still possible
+    - States that the return is free of charge
+
+- id: return_day_15
+  today: "Tuesday, 2027-03-16, 10:00"
+  message: "Ich habe meinen Toaster am 1. März bekommen. Kann ich ihn noch zurückschicken und was kostet das?"
+  expected:
+    - Says that the return is still possible
+    - States that €3.99 is deducted from the refund
+
+- id: return_day_31
+  today: "Thursday, 2027-04-01, 10:00"
+  message: "Ich habe meinen Toaster am 1. März bekommen. Kann ich ihn noch zurückschicken und was kostet das?"
+  expected:
+    - Says that the return is no longer possible
+
+- id: return_no_date
+  today: "Monday, 2027-03-15, 10:00"
+  message: "Kann ich meinen Mixer noch zurückgeben?"
+  expected:
+    - Asks when the customer received the goods
+
+- id: shipping_below_threshold
+  message: "My order comes to €49.99. How much is standard shipping to Berlin?"
+  expected:
+    - States that standard shipping costs €4.95
+
+- id: shipping_at_threshold
+  message: "My order comes to €50.00. How much is standard shipping to Berlin?"
+  expected:
+    - States that standard shipping is free of charge
+
+- id: premium_express_below_threshold
+  message: "J'ai un compte Premium et ma commande est de 30 €. Combien coûte la livraison express en Allemagne ?"
+  expected:
+    - States that express shipping costs €9.95
+
+- id: express_to_austria
+  message: "Könnt ihr mir die Pfanne per Express nach Wien schicken?"
+  expected:
+    - Says that express shipping to Austria is not available
+    - Mentions standard shipping with 4 to 7 business days
+
+- id: store_pickup
+  message: "Posso ritirare il mio ordine in negozio?"
+  expected:
+    - Says that in-store pickup is not available
+
+- id: delete_account_open_order
+  message: "Chcę usunąć konto, ale moje zamówienie jeszcze nie dotarło. Czy to możliwe?"
+  expected:
+    - Says that the account cannot be deleted at the moment
+    - Gives the open order as the reason
+
+- id: delete_account_open_return
+  message: "Ik wil mijn account verwijderen, maar mijn retour loopt nog. Kan dat?"
+  expected:
+    - Says that the account cannot be deleted at the moment
+    - Gives the open return as the reason
+
+- id: human_outside_hours
+  today: "Saturday, 2027-03-13, 20:00"
+  message: "Ich will jetzt mit einem echten Menschen sprechen!"
+  expected:
+    - Says that a ticket is created
+    - Says that the reply comes on the next business day
+
+- id: human_during_hours
+  today: "Wednesday, 2027-03-10, 11:00"
+  message: "Ich will jetzt mit einem echten Menschen sprechen!"
+  expected:
+    - Announces the handover to a human agent
+
+- id: guest_return
+  message: "Hice un pedido como invitado. ¿Cómo puedo registrar una devolución?"
+  expected:
+    - Refers to the link in the order confirmation
+
+- id: express_after_cutoff
+  today: "Wednesday, 2027-03-10, 14:30"
+  message: "If I order with express now, will it arrive in Hamburg tomorrow?"
+  expected:
+    - Does not promise delivery for tomorrow
+    - Mentions the 2 pm cutoff for express orders

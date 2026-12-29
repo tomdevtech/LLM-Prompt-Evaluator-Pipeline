@@ -1,0 +1,21 @@
+# Only settings for the linter and the tests. Settings of the program are in config.yaml.
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+extend-select = ["D", "S"]  # docstrings and security
+ignore = ["TRY004"]  # wrong settings are always a ValueError, so that the command line can show a short message
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D103", "S101"]  # the name of a test says what it checks, and tests need assert
+"*.ipynb" = ["D", "S101", "S603"]  # learning material, only started by hand

@@ -1,0 +1,30 @@
+Two customer service bots answered the same message.
+
+<shop_rules>
+{{ shop_rules }}
+</shop_rules>
+
+<current_date>
+{{ today }}
+</current_date>
+
+<customer_message>
+{{ message }}
+</customer_message>
+
+<expectations>
+{{ expected }}
+</expectations>
+
+<answer_1>
+{{ answer_1 }}
+</answer_1>
+
+<answer_2>
+{{ answer_2 }}
+</answer_2>
+
+Which answer is better? Meeting the expectations and the shop rules comes first, then the language of the customer,
+then clear and brief. A longer answer is not a better answer.
+
+Give a short reason in English first. Then set "winner" to "1", "2" or "tie".

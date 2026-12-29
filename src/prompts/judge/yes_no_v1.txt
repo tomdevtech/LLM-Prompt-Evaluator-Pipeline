@@ -1,0 +1,24 @@
+You grade the answer of a customer service bot.
+
+<shop_rules>
+{{ shop_rules }}
+</shop_rules>
+
+<current_date>
+{{ today }}
+</current_date>
+
+<customer_message>
+{{ message }}
+</customer_message>
+
+<answer>
+{{ answer }}
+</answer>
+
+Judge only this one question:
+<question>
+{{ question }}
+</question>
+
+Give a short reason in English first. Then set "passed" to true for yes or false for no.

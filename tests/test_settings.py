@@ -1,0 +1,86 @@
+"""Which value wins, and are typos found?"""
+
+import pytest
+
+from prompt_eval import EvalConfig
+from prompt_eval.answering.prompt import PromptBuilder
+from prompt_eval.grading.grading import Grading
+
+
+def test_central_values_are_used(shop):
+    config = EvalConfig.load()
+    assert config.model == {"name": "answer-model", "temperature": 0}
+    assert config.grading["judge"]["model"]["name"] == "judge-model"
+    assert config.grading["judge"]["score"]["min_score"] == 7
+    assert config.grading["code"]["max_length"] == {"max_words": 5}
+    assert "max_seconds" not in config.grading["code"], "limits must not switch on a grader"
+
+
+def test_usecase_wins_value_by_value(shop):
+    shop.usecase |= {"model": {"temperature": 1}, "repeats": 3}
+    shop.usecase["grading"]["code"]["max_length"] = {"max_words": 99}
+    shop.write()
+    config = EvalConfig.load()
+    assert config.model == {"name": "answer-model", "temperature": 1}
+    assert config.repeats == 3
+    assert config.grading["code"]["max_length"] == {"max_words": 99}
+    assert config.gate == {"min_pass_rate": 0.5, "critical": ["price*"]}
+
+
+@pytest.mark.parametrize(
+    ("changes", "message"),
+    [
+        ({"promt": "v1.txt"}, "unknown settings"),
+        ({"repeats": 0}, "repeats"),
+        ({"engine": "other"}, "engine"),
+        ({"datasets": [{"file": "cases.json"}]}, "exactly 'file' and 'fields'"),
+    ],
+)
+def test_wrong_usecase_settings_are_refused(shop, changes, message):
+    shop.usecase |= changes
+    shop.write()
+    with pytest.raises(ValueError, match=message):
+        EvalConfig.load()
+
+
+def test_missing_setting_is_refused(shop):
+    del shop.usecase["prompt"]
+    shop.write()
+    with pytest.raises(ValueError, match="missing settings"):
+        EvalConfig.load()
+
+
+@pytest.mark.parametrize("section", ["run", "limits"])
+def test_typo_in_central_config_is_refused(shop, section):
+    shop.central[section]["typo"] = 1
+    shop.write()
+    with pytest.raises(ValueError, match="typo"):
+        EvalConfig.load()
+
+
+@pytest.mark.parametrize(
+    ("part", "changes", "message"),
+    [
+        ("code", {"max_lenght": None}, "max_lenght"),
+        ("code", {"max_length": {"words": 5}}, "max_length"),
+        ("code", {"known_numbers": {"sources": ["other"]}}, "not in context_files"),
+        ("judge", {"criteria": {"unknown": None}}, "unknown"),
+        ("judge", {"context": {"shop_rules": "other"}}, "not in context_files"),
+        ("judge", {"context": {}}, "shop_rules"),
+    ],
+)
+def test_wrong_grader_settings_are_refused(shop, part, changes, message):
+    shop.usecase["grading"][part] |= changes
+    shop.write()
+    with pytest.raises(ValueError, match=message):
+        Grading.from_config(EvalConfig.load())
+
+
+@pytest.mark.parametrize(("prompt", "message"), [("{{ rules }}", "no gap"), ("{{ question }} {{ typo }}", "typo")])
+def test_wrong_gaps_in_prompt_are_refused(tmp_path, prompt, message):
+    file = tmp_path / "v1.txt"
+    file.write_text(prompt, encoding="utf-8")
+    rules = tmp_path / "rules.md"
+    rules.write_text("Rules", encoding="utf-8")
+    with pytest.raises(ValueError, match=message):
+        PromptBuilder(file, {"rules": rules}, "question", set())

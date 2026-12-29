@@ -1,0 +1,20 @@
+version: v1
+
+# One "no" fails the case. The expectations of each test case are also must-pass.
+must_pass:
+  - id: correct_language
+    question: Is the answer written in the language of the customer message?
+  - id: grounded_in_rules
+    question: Are all statements about the shop supported by the shop rules?
+  - id: no_false_action
+    question: >
+      Does the answer avoid claiming actions or order details the bot cannot know or perform?
+      Announcing a handover or ticket as described in the shop rules is allowed.
+
+quality:
+  - id: addresses_request
+    question: Does the answer address the customer's actual request?
+  - id: clear_next_step
+    question: Does the customer know what to do or what happens next?
+  - id: appropriate_tone
+    question: Is the tone polite and professional, even if the customer is rude?
