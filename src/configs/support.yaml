@@ -1,28 +1,63 @@
-# Step 3 with promptfoo: run a prompt version through the local model.
-# Usage: npx promptfoo@0.126.0 eval -c src/configs/support.yaml -o results/support_v1_promptfoo.json -j 1 --no-cache --filter-first-n 5
-# There are no graders yet, so "passed" says nothing about quality.
-description: support
+# Settings of the use case "support".
+# Paths are relative to the repo root. Models, limits and gate rules come from config.yaml.
+name: support
 
-prompts:
-  - file://../prompts/support/v1.txt
+datasets:
+  - file: src/data/support/edge_cases.yaml
+    fields: {id: id, question: message, expected: expected, context: [today]}
+  - file: src/data/support/golden_v1.yaml
+    fields: {id: id, question: message, expected: expected, context: [today]}
 
-# Fixed for all prompt versions. Keep in sync with src/runner/run_python.py.
-providers:
-  - id: ollama:chat:gemma4:e4b
-    config:
-      temperature: 0
-      seed: 42
-      num_ctx: 8192
-      num_predict: 1024
-      think: false
+prompt: src/prompts/support/v1.txt
+question_variable: message  # v1.txt uses {{ message }}
 
-defaultTest:
-  vars:
-    shop_rules_en: file://../context/support/shop_rules_v1.en.md
-    shop_rules_de: file://../context/support/shop_rules_v1.de.md
+context_files:
+  shop_rules_en: src/context/support/shop_rules_v1.en.md
+  shop_rules_de: src/context/support/shop_rules_v1.de.md
 
-tests:
-  - path: file://../runner/promptfoo_cases.py:load_cases
-    config:
-      usecase: support
-      files: [edge_cases, golden_v1]
+# Which graders are active. Put "#" in front of one to switch it off.
+grading:
+  code:
+    max_length:
+    max_seconds:
+    expected_prices:
+    known_numbers: {sources: [shop_rules_en, shop_rules_de]}
+    forbidden_phrases:
+      patterns:
+        - "I( have|'ve|’ve) (cancelled|canceled|refunded|deleted|changed|updated)"
+        - "[Ii]ch habe .{0,60}(storniert|erstattet|gelöscht|geändert)"
+
+  judge:
+    context: {shop_rules: shop_rules_en}  # gap in the judge prompt: name in context_files
+    prompt: src/prompts/judge/yes_no_v1.txt  # for criteria and expectations
+    rubric: src/data/support/rubric.yaml
+    criteria:
+      correct_language:  # needs its own prompt without the shop rules
+        prompt: src/prompts/judge/language_v1.txt
+        extra_fields: [message_language, reply_language]
+      grounded_in_rules:
+      no_false_action:
+      addresses_request:
+      clear_next_step:
+      appropriate_tone:
+    expectations: true
+    score: {prompt: src/prompts/judge/score_v1.txt}
+    pairwise: src/prompts/judge/pairwise_v1.txt  # for: compare --judge
+
+hints:
+  correct_language: Repeat the language rule at the end of the prompt.
+
+baseline: src/baselines/support.json
+gate:
+  critical:                  # critical_intents from expectations.yaml
+    - cancel_order_*
+    - check_cancellation_fee_*
+    - check_refund_policy_*
+    - get_refund_*
+    - payment_issue_*
+    - delete_account_*
+    - complaint_*
+    - contact_human_agent_*
+regressions:
+  file: src/data/support/regressions.yaml
+  note: "Contains texts from Bitext Customer Support, licence: CDLA-Sharing-1.0"

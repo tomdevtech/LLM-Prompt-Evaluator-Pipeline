@@ -9,7 +9,7 @@ Code is fast and always gives the same result, but only sees patterns. A judge u
 ## Decision
 We use both. Code checks what can be counted or searched, the judge checks what must be understood.
 
-All Python graders share the same base class. `src/configs/support_graders.yaml` switches them on and off for both variants.
+All Python graders share the same base class. The section `grading` in the use case file, e.g. `src/configs/support.yaml`, switches them on and off.
 
 ## Alternatives
 - Only code: cannot check language, tone or correct use of the shop rules.
@@ -17,4 +17,4 @@ All Python graders share the same base class. `src/configs/support_graders.yaml`
 
 ## Consequences
 - \+ A grader can be switched off without changing code.
-- \- A new Python grader must also be added to `grader_factory.py`, and to `promptfoo_grading.py` for promptfoo.
+- \- A new code grader must also be added to the list `CODE_GRADERS` in `src/prompt_eval/grading/code_graders.py`.

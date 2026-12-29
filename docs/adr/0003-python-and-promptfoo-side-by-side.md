@@ -1,6 +1,6 @@
 # 0003: Python and promptfoo side by side
 
-Status: accepted
+Status: superseded by [0007](0007-one-package-with-swappable-engine.md)
 Date: 2026-12-29
 
 ## Context

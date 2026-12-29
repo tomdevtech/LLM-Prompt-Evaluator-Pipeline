@@ -1,9 +1,12 @@
 """Command line of the package.
 
-Usage:
-    python -m prompt_eval run src/configs/<name>.yaml --limit 5
-    python -m prompt_eval grade src/configs/<name>.yaml results/<name>/<run>
-    python -m prompt_eval compare|gate|baseline|regressions --help
+Everything is set in `config.yaml`, so start it from the repo root:
+    python -m prompt_eval run            create answers, grade them, write the report
+    python -m prompt_eval grade          grade the latest answers again
+    python -m prompt_eval compare        what changed between the two latest runs?
+    python -m prompt_eval gate           is the latest run good enough?
+    python -m prompt_eval baseline       make the latest run the new baseline
+    python -m prompt_eval regressions    show failed cases and keep chosen ones
 
 Exit codes: 0 = all must-pass checks passed, 1 = something must change or the gate failed, 2 = the run itself failed.
 """
@@ -13,8 +16,8 @@ import sys
 import traceback
 
 from prompt_eval.evaluation import grade_run, run_evaluation
-from prompt_eval.release_commands import add_commands
-from prompt_eval.report import Report
+from prompt_eval.release.commands import add_commands
+from prompt_eval.reporting.report import Report
 
 
 def main() -> int:
@@ -22,13 +25,13 @@ def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")  # so that all languages can be printed on Windows
     parser = argparse.ArgumentParser(prog="prompt_eval", description="Evaluate a prompt version.")
     commands = parser.add_subparsers(dest="command", required=True)
-    run = commands.add_parser("run", help="create answers, grade them and write the report")
-    run.add_argument("config")
+    shared = argparse.ArgumentParser(add_help=False)
+    shared.add_argument("--config", help="another use case than the one in config.yaml")
+    run = commands.add_parser("run", parents=[shared], help="create answers, grade them and write the report")
     run.add_argument("--limit", type=int, help="only use the first N cases")
-    grade = commands.add_parser("grade", help="grade the saved answers of a run again")
-    grade.add_argument("config")
-    grade.add_argument("folder")
-    add_commands(commands)
+    grade = commands.add_parser("grade", parents=[shared], help="grade the saved answers of a run again")
+    grade.add_argument("folder", nargs="?", help="default: the latest run")
+    add_commands(commands, shared)
     args = parser.parse_args()
 
     try:
