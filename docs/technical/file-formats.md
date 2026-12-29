@@ -1,0 +1,106 @@
+# File formats
+
+All files are UTF-8.
+
+## Datasets
+
+| Extension | Expected content |
+|---|---|
+| `.yaml`, `.yml`, `.json` | A list with one entry per case |
+| `.jsonl` | One JSON object per line |
+| `.csv` | Comma as separator, column names in the first line |
+
+`fields` in the use case file maps columns to our fields:
+
+```yaml
+fields: {id: id, question: message, expected: expected, context: [today]}
+```
+
+| Field | If it is missing |
+|---|---|
+| `question` | Error |
+| `id` | The row number is used. Ids must be unique across all files of a use case |
+| `expected` | No expectations. A single text counts as one expectation |
+| `reference` | No sample answer |
+| `context` | No extra values |
+
+With several files, the row numbers would repeat. Such datasets need an `id` column.
+
+## Rubric
+
+```yaml
+must_pass:   # a "no" fails the case
+  - id: correct_language
+    question: Is the answer written in the language of the customer message?
+quality:     # a "no" is only a hint
+  - id: appropriate_tone
+    question: Is the tone polite and professional, even if the customer is rude?
+```
+
+Only `id` and `question` are read. Ask so that "yes" is the good answer.
+
+## Run folder
+
+`results/<name>/<date>_<time>_<prompt version>/`
+
+### `answers.json`
+
+| Field | Content |
+|---|---|
+| `name`, `prompt_version`, `created` | Which run this is |
+| `model` | Name and options of the answer model |
+| `grading` | The complete grading settings, including the judge |
+| `answers[].case` | `id`, `question`, `expected`, `reference`, `context` |
+| `answers[].text` | The answer, empty if the call failed |
+| `answers[].seconds` | Duration of the call |
+| `answers[].error` | Reason of the failure or `null` |
+| `answers[].repeat` | Number of the repetition, from 1 |
+
+### `grades.json`
+
+A list with one entry per verdict:
+
+| Field | Content |
+|---|---|
+| `case_id`, `repeat` | Which answer was graded |
+| `grader` | E.g. `max_length`, `correct_language`, `expected_1` |
+| `method` | `code` or `judge` |
+| `passed` | `true`, `false`, or `null` if there was nothing to check or the judge failed |
+| `reason` | Why |
+| `score` | Mark from 1 to 10, only for the grader `score` |
+| `must_pass` | Whether a failure fails the case |
+
+### `report.md`
+
+| Section | Content |
+|---|---|
+| Summary | How many answers passed all must-pass checks |
+| No answer | Failed calls, only if there are any |
+| Must change | Failed must-pass graders, most frequent first |
+| Can change | The same for quality and information |
+| Unstable across repeats | Only with `repeats` above 1 |
+| All checks | Numbers per grader |
+
+`expected_1`, `expected_2` and so on are combined to `expected`. An answer that misses two expectations counts once in the ranking, but twice in the table.
+
+## Baseline
+
+One JSON file, a saved `Scorecard`. It contains no questions, answers or reasons, so no text from the dataset gets into the repo.
+
+| Field | Content |
+|---|---|
+| `name`, `prompt_version`, `created`, `model`, `grading` | As in `answers.json` |
+| `cases` | Id and fingerprint of every case. The fingerprint changes when the case is edited |
+| `must_pass` | Per grader, whether it is must-pass |
+| `verdicts` | Per case and grader the share of passed repeats, `null` if not graded |
+
+## Regressions
+
+A YAML dataset with the columns `id`, `question`, `expected`, `reference` and the context columns. To use it, add it to a use case file:
+
+```yaml
+- file: src/data/support/regressions.yaml
+  fields: {id: id, question: question, expected: expected, context: [today]}
+```
+
+Cases keep their ids. If a case is also in another dataset of the same use case, the program stops because the id appears twice. A separate use case file for regressions avoids this.

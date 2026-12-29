@@ -1,0 +1,67 @@
+# Grading
+
+## How a verdict becomes a result
+
+- Every grader returns `passed`: true, false or null (not graded).
+- A failed **must-pass** grader fails the case. A failed **quality** grader is only a hint.
+- `null` never fails a case.
+
+| Grader | Method | Must pass |
+|---|---|---|
+| `max_length`, `max_seconds` | code | no |
+| `expected_prices`, `known_numbers`, `forbidden_phrases` | code | yes |
+| Criteria from `must_pass` of the rubric | judge | yes |
+| Criteria from `quality` of the rubric | judge | no |
+| `expected_1`, `expected_2`, ... | judge | yes |
+| `score` | judge | no |
+
+## Code graders
+
+Numbers are compared in one spelling: `3,99` becomes `3.99`, `50.00` becomes `50`. The numbering of lists (`1. `) is ignored.
+
+| Grader | Passes if | Known weakness |
+|---|---|---|
+| `max_length` | The answer has 1 to `max_words` words | Says nothing about the content |
+| `max_seconds` | The call took at most `seconds` | Includes loading the model, so the first answer is often too slow. Depends on the computer |
+| `expected_prices` | Every euro amount in `expected`, written like `€3.99`, is in the answer | Only sees that the number is there, not that it is used correctly. Not graded if no price is expected |
+| `known_numbers` | Every number in the answer is in the sources, the question or the context | Correctly calculated numbers fail. A wrong number passes if it appears anywhere in the sources. `1.500` is read as 1.5 |
+| `forbidden_phrases` | No pattern matches | Only finds the listed wordings and languages |
+
+## Judge graders
+
+The judge gets one question per call and has to reply in a fixed JSON format. The reason comes before the verdict, so that the judge thinks before it decides.
+
+| Grader | Prompt | Reply |
+|---|---|---|
+| Criteria | `yes_no_v1.txt` | `reason`, `passed` |
+| `correct_language` | `language_v1.txt` | `reason`, `message_language`, `reply_language`, `passed` |
+| Expectations | `yes_no_v1.txt` | `reason`, `passed` |
+| `score` | `score_v1.txt` | `reason`, `score` |
+| `compare --judge` | `pairwise_v1.txt` | `reason`, `winner` |
+
+The prompts are in `src/prompts/judge`. To try a new version, copy the file and change the name in the use case file.
+
+### Pairwise comparison
+
+The judge sees both answers twice, in swapped order. A version only wins if it wins both times, otherwise it is a tie. Identical answers are a tie without asking.
+
+## How reliable is the judge?
+
+We have **not calibrated** it yet. For that, a human has to grade about 20 to 30 answers and compare the verdicts with the judge.
+
+What we saw with `qwen3.5:latest` in our tests and the first full run with 120 answers of `support`:
+
+| Observation | Consequence |
+|---|---|
+| With the shop rules in the prompt, it overlooked answers in the wrong language | `correct_language` has its own prompt without the rules |
+| Without the expectations, it gave wrong answers a 10 | The score prompt contains the expectations |
+| Without the expectations, the order decided the pairwise comparison | The pairwise prompt contains them too |
+| It sometimes claims that something is missing although it is in the answer, e.g. in `express_after_cutoff` | The score is only information |
+| It judges `addresses_request` too strictly, e.g. in `create_account_2` | Open: a new prompt version after the calibration |
+
+## Reading a failure
+
+1. Look for the case in `grades.json` and read `reason`.
+2. Read the answer in `answers.json`.
+3. Decide: is the answer wrong, or the grader?
+4. Wrong answer: change the prompt. Wrong grader: change the rubric, the judge prompt or the pattern, then use `grade` to grade the same answers again.

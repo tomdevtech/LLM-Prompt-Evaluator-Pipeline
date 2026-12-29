@@ -212,6 +212,17 @@ Two interfaces keep the parts swappable:
 
 The reasons behind these decisions are in [docs/adr](docs/adr).
 
+Technical details:
+
+| Document | Content |
+|---|---|
+| [architecture.md](docs/technical/architecture.md) | Modules, interfaces, what happens in a run, errors |
+| [configuration.md](docs/technical/configuration.md) | Every setting and which value wins |
+| [file-formats.md](docs/technical/file-formats.md) | Datasets, rubric, run files, baseline, regressions |
+| [grading.md](docs/technical/grading.md) | How each grader decides and its weaknesses |
+| [gate.md](docs/technical/gate.md) | How comparison and gate calculate, with an example |
+| [extending.md](docs/technical/extending.md) | New grader, engine or dataset format |
+
 ## Data flow
 
 ```mermaid
@@ -244,7 +255,9 @@ flowchart TD
 LLM-Prompt-Evaluator-Pipeline/
 ├── README.md
 ├── config.yaml                       # central settings: use case, models, engine, limits, gate
-├── docs/adr/                         # why we decided things the way we did
+├── docs/
+│   ├── adr/                          # why we decided things the way we did
+│   └── technical/                    # how it works in detail
 ├── results/                          # run outputs + reports (gitignored)
 │
 └── src/
