@@ -9,7 +9,7 @@
 
 A test pipeline for e-commerce prompts such as customer service chats and product advisors. It sends a fixed set of questions through a local model, grades every answer and tells you what to change in the prompt. Then it compares the new version with the old one and decides whether it is good enough.
 
-[Quick start](#quick-start) · [How it works](#how-it-works) · [Use cases](#use-cases) · [Your own use case](#add-your-own-use-case) · [Notebooks](#learn-it-with-notebooks) · [Documentation](#documentation)
+[Quick start](#quick-start) · [How it works](#how-it-works) · [Use cases](#use-cases) · [Your own use case](#add-your-own-use-case) · [Notebooks](#learn-it-with-notebooks) · [Roadmap](#roadmap) · [Documentation](#documentation)
 
 ## What you get
 
@@ -170,7 +170,31 @@ This is a **prototype**. Everything described above works, but keep in mind:
 - **There is no baseline in the repo yet.** Create one with `baseline` before you use `gate`.
 - **Only single questions.** Conversations with several messages are not supported.
 
-Planned: calibrate the judge, second prompt versions for both use cases, more e-commerce use cases.
+## Roadmap
+
+**Done: the pipeline works from start to finish**
+
+- [x] Two use cases, customer service and product advice, set up without extra code
+- [x] Checks by code and by a local judge model
+- [x] Comparison with a baseline and a quality gate
+- [x] Prompt injection cases for both use cases
+
+**Now: v0.1.0, the first complete results**
+
+- [ ] Full runs and baselines for both use cases
+- [ ] Prompt v2 for both use cases, compared with v1
+
+**Next: more reliable and more flexible**
+
+- [ ] Human labels, to see how far the judge can be trusted
+- [ ] An overview of the metrics across all prompt versions
+- [ ] More checks
+- [ ] Redesigned interfaces for models and graders
+- [ ] More model platforms besides Ollama
+
+**Later**
+
+- [ ] More e-commerce use cases
 
 ## Contributing
 
