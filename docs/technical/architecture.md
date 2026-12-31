@@ -121,8 +121,8 @@ flowchart LR
     S1 --> C["Comparison: did only the prompt change?"]
     S2 --> C
     C --> G["Gate: rules from the config"]
-    G -->|exit code 0| OK["passed"]
-    G -->|exit code 1| NO["failed"]
+    G --> OK["Passed: exit code 0"]
+    G --> NO["Failed: exit code 1"]
 ```
 
 How this is calculated is in [gate.md](gate.md).

@@ -66,10 +66,10 @@ flowchart LR
     A --> J["Judge model"]
     C --> R["Report"]
     J --> R
-    R --> G{"Gate"}
+    R --> G["Gate"]
     B["Baseline"] --> G
-    G -->|passed| N["New baseline"]
-    G -->|failed| P
+    G --> N["Passed: new baseline"]
+    G --> F["Failed: improve the prompt"]
 ```
 
 The whole loop on the command line:
