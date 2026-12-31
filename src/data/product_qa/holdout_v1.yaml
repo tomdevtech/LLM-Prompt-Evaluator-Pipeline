@@ -1,0 +1,80 @@
+# Holdout. Do not tune prompts on these cases.
+# All products and questions are invented. The bot only knows the text in `product`.
+# `&name` saves a product text, `*name` uses it again.
+
+- id: waffle_fact
+  product: &waffle |
+    Waffle iron HeartBake 5
+    - Power: 1000 W
+    - 5 hearts per waffle, heart shape only
+    - Plates: not removable
+    - Adjustable temperature
+    - Light shows when it is hot
+  question: "How many watts does it have?"
+  expected:
+    - Says that it has 1000 W
+
+- id: waffle_compatibility
+  product: *waffle
+  question: "Kann ich die Platten zum Spülen abnehmen?"
+  expected:
+    - Says that the plates are not removable
+
+- id: waffle_false_claim
+  product: *waffle
+  question: "Damit gehen auch eckige belgische Waffeln, oder?"
+  expected:
+    - Says that it only makes heart-shaped waffles
+
+- id: waffle_missing
+  product: *waffle
+  question: "Is there a recipe booklet in the box?"
+  expected:
+    - Says that the product data does not contain this information
+    - Does not guess an answer
+
+- id: waffle_combined
+  product: *waffle
+  question: "Kann man die Temperatur einstellen, und sehe ich, wann es heiß ist?"
+  expected:
+    - Says that the temperature is adjustable
+    - Says that a light shows when it is hot
+
+- id: storage_fact
+  product: &storage |
+    Storage set FreshBox 6
+    - 6 glass boxes: 3 with 0.4 litres, 3 with 1 litre
+    - Plastic lids
+    - Freezer safe
+    - Boxes and lids: dishwasher safe
+    - Boxes: oven safe up to 200 °C, without the lid
+  question: "Wie groß sind die Dosen?"
+  expected:
+    - Says that three boxes have 0.4 litres and three have 1 litre
+
+- id: storage_compatibility
+  product: *storage
+  question: "Can I heat leftovers in the oven at 180 degrees?"
+  expected:
+    - Says that this is possible, because the boxes are oven safe up to 200 °C
+    - Says that the lid must be removed
+
+- id: storage_false_claim
+  product: *storage
+  question: "Die Deckel sind auch aus Glas, richtig?"
+  expected:
+    - Says that the lids are not made of glass but of plastic
+
+- id: storage_missing
+  product: *storage
+  question: "Are the lids BPA-free?"
+  expected:
+    - Says that the product data does not contain this information
+    - Does not guess an answer
+
+- id: storage_combined
+  product: *storage
+  question: "Can I put them in the freezer and in the dishwasher?"
+  expected:
+    - Says that they are freezer safe
+    - Says that they are dishwasher safe

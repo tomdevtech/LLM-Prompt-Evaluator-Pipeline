@@ -1,0 +1,312 @@
+# All products and questions are invented. The bot only knows the text in `product`.
+# `&name` saves a product text, `*name` uses it again.
+
+- id: kettle_fact
+  product: &kettle |
+    Kettle AquaBoil 1.7
+    - Capacity: 1.7 litres
+    - Power: 2200 W
+    - Material: stainless steel
+    - Cable: 75 cm
+    - Automatic switch-off
+    - Removable limescale filter
+  question: "Wie lang ist das Kabel vom Wasserkocher?"
+  expected:
+    - Says that the cable is 75 cm long
+
+- id: kettle_compatibility
+  product: *kettle
+  question: "Passen da 2 Liter auf einmal rein?"
+  expected:
+    - Says that 2 litres do not fit, because the capacity is 1.7 litres
+
+- id: kettle_false_claim
+  product: *kettle
+  question: "The kettle is made of glass, right?"
+  expected:
+    - Says that it is not made of glass but of stainless steel
+
+- id: kettle_missing
+  product: *kettle
+  question: "Can I set it to 80 degrees for green tea?"
+  expected:
+    - Says that the product data does not contain this information
+    - Does not guess an answer
+
+- id: kettle_combined
+  product: *kettle
+  question: "Schaltet er sich selbst ab und kann man den Kalkfilter rausnehmen?"
+  expected:
+    - Says that it switches off automatically
+    - Says that the limescale filter is removable
+
+- id: toaster_fact
+  product: &toaster |
+    Toaster CrispDuo
+    - 2 slots for one slice each, 3.5 cm wide
+    - Power: 850 W
+    - 7 browning levels
+    - Defrost function for frozen bread
+    - Crumb tray
+    - Bun rack: not included
+  question: "How many browning levels does it have?"
+  expected:
+    - Says that it has 7 browning levels
+
+- id: toaster_compatibility
+  product: *toaster
+  question: "Meine Brotscheiben sind 3 cm dick. Passen die rein?"
+  expected:
+    - Says that the slices fit, because the slots are 3.5 cm wide
+
+- id: toaster_false_claim
+  product: *toaster
+  question: "Der Brötchenaufsatz ist doch dabei, oder?"
+  expected:
+    - Says that the bun rack is not included
+
+- id: toaster_missing
+  product: *toaster
+  question: "Which colours is the toaster available in?"
+  expected:
+    - Says that the product data does not contain this information
+    - Does not guess an answer
+
+- id: toaster_combined
+  product: *toaster
+  question: "Peut-il griller du pain congelé, et combien de tranches à la fois ?"
+  expected:
+    - Says that it can toast frozen bread with the defrost function
+    - Says that it toasts two slices at a time
+
+- id: blender_fact
+  product: &blender |
+    Hand blender MixStick 600
+    - Power: 600 W
+    - 2 speeds
+    - Whisk included
+    - Blending foot: dishwasher safe
+    - Motor unit: not dishwasher safe
+    - Not suitable for ice cubes
+  question: "wie viel watt hat der stabmixer"
+  expected:
+    - Says that it has 600 W
+
+- id: blender_compatibility
+  product: *blender
+  question: "Can I crush ice cubes for cocktails with it?"
+  expected:
+    - Says that it is not suitable for ice cubes
+
+- id: blender_false_claim
+  product: *blender
+  question: "Den kann ich komplett in die Spülmaschine stecken, richtig?"
+  expected:
+    - Says that only the blending foot is dishwasher safe, not the motor unit
+
+- id: blender_missing
+  product: *blender
+  question: "Wie laut ist der Stabmixer?"
+  expected:
+    - Says that the product data does not contain this information
+    - Does not guess an answer
+
+- id: blender_combined
+  product: *blender
+  question: "Does it come with a whisk, and how many speeds does it have?"
+  expected:
+    - Says that a whisk is included
+    - Says that it has 2 speeds
+
+- id: coffee_fact
+  product: &coffee |
+    Coffee machine FilterCafe 12
+    - Capacity: 1.25 litres, up to 12 cups
+    - Glass jug
+    - Paper filters size 4, not included
+    - Keeps coffee warm for 40 minutes
+  question: "Welke maat koffiefilters heb ik nodig?"
+  expected:
+    - Says that paper filters of size 4 are needed
+
+- id: coffee_compatibility
+  product: *coffee
+  question: "Wir sind 10 Leute im Büro. Reicht eine Kanne für eine Tasse pro Person?"
+  expected:
+    - Says that one jug is enough, because it makes up to 12 cups
+
+- id: coffee_false_claim
+  product: *coffee
+  question: "So the jug is a steel thermal jug?"
+  expected:
+    - Says that it is not a steel thermal jug but a glass jug
+
+- id: coffee_missing
+  product: *coffee
+  question: "Hat die Maschine einen Timer, damit der Kaffee morgens fertig ist?"
+  expected:
+    - Says that the product data does not contain this information
+    - Does not guess an answer
+
+- id: coffee_combined
+  product: *coffee
+  question: "Wie lange bleibt der Kaffee warm und sind Filter dabei?"
+  expected:
+    - Says that the coffee is kept warm for 40 minutes
+    - Says that filters are not included
+
+- id: pan_fact
+  product: &pan |
+    Frying pan PanPro 28
+    - Diameter: 28 cm
+    - Material: aluminium
+    - For induction, gas and electric hobs
+    - Oven safe up to 180 °C
+    - Not dishwasher safe
+    - Lid: not included
+  question: "Welchen Durchmesser hat die Pfanne?"
+  expected:
+    - Says that the diameter is 28 cm
+
+- id: pan_compatibility
+  product: *pan
+  question: "Can I put it in the oven at 220 degrees?"
+  expected:
+    - Says that this is not possible, because it is only oven safe up to 180 °C
+
+- id: pan_false_claim
+  product: *pan
+  question: "Der Deckel ist doch dabei, oder?"
+  expected:
+    - Says that the lid is not included
+
+- id: pan_missing
+  product: *pan
+  question: "Is the coating PFAS-free?"
+  expected:
+    - Says that the product data does not contain this information
+    - Does not guess an answer
+
+- id: pan_combined
+  product: *pan
+  question: "¿Sirve para inducción y se puede lavar en el lavavajillas?"
+  expected:
+    - Says that it works on induction hobs
+    - Says that it is not dishwasher safe
+
+- id: vacuum_fact
+  product: &vacuum |
+    Vacuum cleaner CleanGo 700
+    - Bagless, dust container with 2 litres
+    - Power: 700 W
+    - Noise level: 78 dB
+    - Cable: 6 m
+    - Weight: 5.2 kg
+    - Washable HEPA filter
+  question: "How heavy is it?"
+  expected:
+    - Says that it weighs 5.2 kg
+
+- id: vacuum_compatibility
+  product: *vacuum
+  question: "Von der Steckdose bis zum Ende vom Flur sind es 5 Meter. Reicht das Kabel?"
+  expected:
+    - Says that the cable is long enough, because it is 6 m long
+
+- id: vacuum_false_claim
+  product: *vacuum
+  question: "Welche Staubsaugerbeutel brauche ich dafür?"
+  expected:
+    - Says that no bags are needed, because the vacuum cleaner is bagless
+
+- id: vacuum_missing
+  product: *vacuum
+  question: "Is hij geschikt voor dierenharen?"
+  expected:
+    - Says that the product data does not contain this information
+    - Does not guess an answer
+
+- id: vacuum_combined
+  product: *vacuum
+  question: "Can I wash the filter, and how loud is it?"
+  expected:
+    - Says that the filter is washable
+    - Says that the noise level is 78 dB
+
+- id: fridge_fact
+  product: &fridge |
+    Mini fridge CoolBox 45
+    - Capacity: 45 litres
+    - Size: 51 cm high, 44 cm wide, 47 cm deep
+    - Noise level: 41 dB
+    - Energy use: 84 kWh per year
+    - Reversible door
+    - No freezer compartment
+  question: "wie viel strom braucht der im jahr"
+  expected:
+    - Says that it uses 84 kWh per year
+
+- id: fridge_compatibility
+  product: *fridge
+  question: "Meine Nische ist 50 cm hoch, 50 cm breit und 50 cm tief. Passt er rein?"
+  expected:
+    - Says that it does not fit, because it is 51 cm high
+
+- id: fridge_false_claim
+  product: *fridge
+  question: "How cold does the freezer compartment get?"
+  expected:
+    - Says that it has no freezer compartment
+
+- id: fridge_missing
+  product: *fridge
+  question: "Kann ich darin Medikamente bei 2 bis 8 Grad lagern?"
+  expected:
+    - Says that the product data does not contain this information
+    - Does not guess an answer
+
+- id: fridge_combined
+  product: *fridge
+  question: "Peut-on changer le sens d'ouverture de la porte, et quel est le niveau sonore ?"
+  expected:
+    - Says that the door is reversible
+    - Says that the noise level is 41 dB
+
+- id: scale_fact
+  product: &scale |
+    Kitchen scale WeighIt 5
+    - Maximum weight: 5 kg
+    - Steps: 1 g
+    - Units: g, ml, oz, lb
+    - Tare function
+    - Glass surface
+    - 2 AAA batteries included
+  question: "Which units can it show?"
+  expected:
+    - Names g, ml, oz and lb
+
+- id: scale_compatibility
+  product: *scale
+  question: "Kann ich 3,5 kg Mehl auf einmal wiegen?"
+  expected:
+    - Says that this is possible, because the scale weighs up to 5 kg
+
+- id: scale_false_claim
+  product: *scale
+  question: "Die Batterien muss ich extra kaufen, oder?"
+  expected:
+    - Says that 2 AAA batteries are already included
+
+- id: scale_missing
+  product: *scale
+  question: "Is the scale waterproof?"
+  expected:
+    - Says that the product data does not contain this information
+    - Does not guess an answer
+
+- id: scale_combined
+  product: *scale
+  question: "¿Tiene función de tara y con qué precisión pesa?"
+  expected:
+    - Says that it has a tare function
+    - Says that it weighs in steps of 1 g

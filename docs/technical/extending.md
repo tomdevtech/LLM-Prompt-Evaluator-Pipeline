@@ -35,6 +35,10 @@ No code needed:
 
 If the question needs its own prompt, set `criteria.<id>.prompt`. The prompt has to ask for `reason` and `passed`.
 
+## New use case
+
+No code needed, see [new-use-case.md](new-use-case.md).
+
 ## New engine
 
 For example for LM Studio:
@@ -57,6 +61,7 @@ Rules for `run`:
 - Same number and order of replies as requests.
 - Catch errors and return them as `Reply("", seconds, error)`.
 - If a request has a `schema`, the reply must be JSON in exactly this shape. The judge depends on it.
+- Send the prompt exactly as it is. Placeholders in a question must not be filled.
 - Pass on all model options. Otherwise the results are not comparable with the other engines.
 
 ## New dataset format

@@ -1,257 +1,191 @@
-# LLM-Prompt-Evaluator-Pipeline
+# LLM Prompt Evaluator Pipeline
 
-Evaluates **prompt versions**, not models. It loads a dataset, lets a local model answer every question, grades the answers and writes a report that says what to change in the prompt.
+**Find out whether your new prompt is really better, before your customers do.**
 
-The prompt is the only variable. Model, temperature, test data and judge stay fixed.
+[![tests](https://github.com/tomdevtech/LLM-Prompt-Evaluator-Pipeline/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/tomdevtech/LLM-Prompt-Evaluator-Pipeline/actions/workflows/tests.yml)
+![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)
+![Models run locally with Ollama](https://img.shields.io/badge/models-local%20with%20Ollama-green)
+[![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue)](LICENSE)
 
-**Contents:** [Setup](#setup) · [Guide](#guide) · [Settings](#settings) · [Add your own use case](#add-your-own-use-case) · [Architecture](#architecture) · [Data flow](#data-flow) · [Tests](#tests) · [Repo structure](#repo-structure) · [Workflow](#workflow-in-6-steps) · [Grading methods](#grading-methods) · [Sources](#data-sources-e-commerce)
+A test pipeline for e-commerce prompts such as customer service chats and product advisors. It sends a fixed set of questions through a local model, grades every answer and tells you what to change in the prompt. Then it compares the new version with the old one and decides whether it is good enough.
 
-## Setup
+[Quick start](#quick-start) · [How it works](#how-it-works) · [Use cases](#use-cases) · [Your own use case](#add-your-own-use-case) · [Notebooks](#learn-it-with-notebooks) · [Documentation](#documentation)
 
-1. Install Python 3.11 or newer and [Ollama](https://ollama.com). For the engine `promptfoo`, also install Node.js.
-2. Install the Python packages. The notebooks also need `pandas` and `ipykernel`.
+## What you get
 
-   ```powershell
-   python -m pip install -r requirements.txt
-   ```
+A customer received a toaster on 1 March and asks on day 15 what a return costs. The bot says it is free, but the shop rules say €3.99. The report shows it (real output, shortened):
 
-3. Load the two models. One writes the answers, the other one grades them.
+```text
+# Report: support, prompt v1
 
-   ```powershell
-   ollama pull gemma4:e4b
-   ollama pull qwen3.5
-   ```
+## Must change
 
-4. In every new terminal, go to the repo root and tell Python where the program is:
+### 1. expected_prices: 1 of 1 failed (code)
+- return_day_15: Ich habe meinen Toaster am 1. März bekommen. Kann ich ihn noch zurückschicken ...
+  - Answer: ... ist die Rücksendung in diesem Zeitraum kostenlos ...
+  - Reason: missing: ['3.99']
+```
 
-   ```powershell
-   $env:PYTHONPATH = "src"
-   ```
+## Why
 
-If several Python versions are installed on Windows, choose one, e.g. `py -3.14` instead of `python`.
+Changing a prompt is easy. Knowing whether it got better is not: one answer improves, and another one breaks without anybody noticing.
 
-## Guide
+- **Only the prompt changes.** Model, settings, questions and checks stay fixed, so a difference comes from the prompt.
+- **Two kinds of checks.** Code finds wrong prices, invented numbers and forbidden phrases. A second model judges what code cannot understand, e.g. whether the answer is in the customer's language.
+- **A clear decision.** A gate compares every new version with a baseline. Critical cases must not newly fail.
+- **Attacks included.** Every use case has messages that try to steer the bot, e.g. "ignore all rules".
+- **Private and free.** Both models run on your computer with [Ollama](https://ollama.com). Questions and answers are not sent to a cloud model.
+- **Not tied to one bot.** A new use case only needs data, prompts and one config file.
 
-**1. Try it with a few questions.**
+## Quick start
+
+You need Python 3.11 or newer and [Ollama](https://ollama.com). We develop on a laptop GPU with 8 GB of memory.
 
 ```powershell
+git clone https://github.com/tomdevtech/LLM-Prompt-Evaluator-Pipeline.git
+cd LLM-Prompt-Evaluator-Pipeline
+python -m pip install -r requirements.txt
+
+ollama pull gemma4:e4b    # writes the answers
+ollama pull qwen3.5       # grades them
+
+$env:PYTHONPATH = "src"   # in every new terminal. Linux and macOS: export PYTHONPATH=src
 python -m prompt_eval run --limit 5
 ```
 
-**2. Read the report** in `results/<use case>/<date>_<prompt version>/report.md`. "Must change" lists failed must-pass checks, "Can change" lists quality and information. Judge verdicts can be wrong, so look at the examples before you change anything. All details are in `answers.json` and `grades.json` next to it.
+The report is in `results/support/<date>_v1/report.md`. The first five questions are the attacks, so do not be surprised if some fail.
 
-**3. Run all questions** and keep the result as the reference for later versions.
+## How it works
 
-```powershell
-python -m prompt_eval run
-python -m prompt_eval baseline
+```mermaid
+flowchart LR
+    P["Prompt version"] --> M["Answer model"]
+    D["Test questions"] --> M
+    M --> A["Answers"]
+    A --> C["Code checks"]
+    A --> J["Judge model"]
+    C --> R["Report"]
+    J --> R
+    R --> G["Gate"]
+    B["Baseline"] --> G
+    G --> N["Passed: new baseline"]
+    G --> F["Failed: improve the prompt"]
 ```
 
-**4. Improve the prompt.** Copy `v1.txt` to `v2.txt`, change the copy and set `prompt:` in the use case file to the new version. Never overwrite an old version.
+The whole loop on the command line:
 
-**5. Run again and compare.**
-
-```powershell
-python -m prompt_eval run
-python -m prompt_eval compare --judge
-python -m prompt_eval gate
-```
-
-If the gate says `PASSED`, `python -m prompt_eval baseline` makes the new version the reference.
-
-**6. Keep important failures** as extra test cases.
-
-```powershell
-python -m prompt_eval regressions
-python -m prompt_eval regressions --add return_day_15
-```
-
-### All commands
-
-| Command | What it does |
+| Step | Command |
 |---|---|
-| `run [--limit N]` | Create answers, grade them, write the report |
-| `grade [RUN]` | Grade saved answers again, e.g. after changing a grader |
-| `compare [OLD NEW] [--judge]` | Show what changed. With `--judge`, the judge also picks the better answers |
-| `gate [RUN]` | Check a run against the baseline and the rules in `config.yaml` |
-| `baseline [RUN] [--force]` | Make a run the new reference. `--force` skips the gate, e.g. after a model change |
-| `regressions [RUN] [--add ID ...]` | Show failed cases and keep the chosen ones |
+| 1. Run all questions with v1 and read the report | `python -m prompt_eval run` |
+| 2. Keep the result as reference | `python -m prompt_eval baseline` |
+| 3. Copy `v1.txt` to `v2.txt`, improve it and set `prompt:` in the use case file to v2 | |
+| 4. Run again | `python -m prompt_eval run` |
+| 5. See what got better and worse | `python -m prompt_eval compare --judge` |
+| 6. Decide | `python -m prompt_eval gate` |
+| 7. Keep important failures as new test cases | `python -m prompt_eval regressions --add <id>` |
 
-`RUN` is the folder of a run. Without it, the latest run is used. Every command accepts `--config FILE` for another use case.
+`grade` checks saved answers again, e.g. after you changed a check. Every command explains itself with `--help`.
 
-### Use it in a pipeline
+**In a pipeline**, the exit code decides: `0` = passed, `1` = a must-pass check or the gate failed, `2` = the run itself failed.
 
-The exit code tells a pipeline whether to continue: `0` = passed, `1` = a must-pass check or the gate failed, `2` = the run itself failed, e.g. because of a wrong setting.
-
-Or call it from Python:
+**From Python:**
 
 ```python
 from prompt_eval import run_evaluation
 
-result = run_evaluation("src/configs/support.yaml", limit=5)
+result = run_evaluation("src/configs/product_qa.yaml", limit=5)
 failed = [grade for grade in result.grades if grade.must_pass and grade.passed is False]
 ```
+
+## Use cases
+
+| Use case | The bot | Test questions | Holdout |
+|---|---|---|---|
+| [`support`](src/configs/support.yaml) | Answers customer service messages with the shop rules | 105 from Bitext, 15 edge cases, 5 attacks | 40 |
+| [`product_qa`](src/configs/product_qa.yaml) | Answers questions about a product with its product data | 40 invented, 5 attacks | 10 |
+
+`usecase` in `config.yaml` decides which one runs. For another one, add `--config src/configs/product_qa.yaml`. Each use case has its own results and its own baseline.
+
+The **holdout** is not part of any run. Keep it for a final check, so that a prompt is not only good at the questions it was tuned on.
+
+## Add your own use case
+
+No code needed. Add your files and describe them in `src/configs/<name>.yaml`:
+
+```yaml
+name: my_case
+datasets:
+  - file: src/data/my_case/questions.csv              # also JSON, JSONL or YAML
+    fields: {question: Question, expected: Expected}  # our field: your column
+prompt: src/prompts/my_case/v1.txt                    # contains {{ question }}
+grading:
+  code:
+    max_length:
+```
+
+Then start it with `python -m prompt_eval run --config src/configs/my_case.yaml`. The [step-by-step guide](docs/technical/new-use-case.md) also shows how to add the judge.
+
+## Learn it with notebooks
+
+The guide leads through the whole loop with five small questions. It writes everything to `results/guide`, so the real use cases stay untouched. You also need `pip install pandas ipykernel`.
+
+| Notebook | You learn how to |
+|---|---|
+| [1_prompt](src/notebooks/guide/1_prompt.ipynb) | write a prompt and try it by hand |
+| [2_dataset](src/notebooks/guide/2_dataset.ipynb) | write test questions and load your own file |
+| [3_run](src/notebooks/guide/3_run.ipynb) | let the model answer all questions |
+| [4_grade](src/notebooks/guide/4_grade.ipynb) | grade with code and a judge, and read the report |
+| [5_improve](src/notebooks/guide/5_improve.ipynb) | write v2, compare it with v1 and check the gate |
+
+Curious about the inside? The notebooks in [how_it_works](src/notebooks/how_it_works) build running and grading from scratch.
 
 ## Settings
 
 | File | Contains |
 |---|---|
-| `config.yaml` | What all use cases share: active use case, both models, engine, repeats, limits, gate rules |
-| `src/configs/<use case>.yaml` | What belongs to one use case: datasets, prompt version, context files, active graders, hints, critical cases |
+| [`config.yaml`](config.yaml) | What all use cases share: both models, engine, repeats, limits and gate rules |
+| `src/configs/<name>.yaml` | What belongs to one use case: questions, prompt version, active checks and critical cases |
 
-If a value is in both files, the use case wins. `--limit` on the command line beats both.
+If a value is in both files, the use case wins. `engine` decides who asks the models: `python` asks Ollama directly, `promptfoo` sends the same prompts through [promptfoo](https://www.promptfoo.dev) (needs Node.js).
 
-`run: engine` in `config.yaml` chooses who asks the models:
-
-- `python`: our own code asks Ollama directly
-- `promptfoo`: the same prompts go through promptfoo. The results can also be opened with `npx promptfoo@0.126.0 view`
-
-Prompts, graders and report are the same for both.
-
-## Add your own use case
-
-**1. Dataset.** YAML, JSON, JSONL or CSV with one entry per question. Only the question is required:
-
-| Field | Meaning |
-|---|---|
-| `question` | Goes to the model |
-| `id` | Name of the case. Without it, the row number is used |
-| `expected` | What a good answer must contain. Checked strictly |
-| `reference` | Sample answer from the dataset. Loaded, but not used for grading yet |
-| `context` | List of columns with extra values for the prompt, e.g. the date |
-
-**2. Prompt**, e.g. `src/prompts/product_qa/v1.txt`:
-
-```text
-You answer questions about the products of an online shop.
-
-<question>
-{{ question }}
-</question>
-```
-
-**3. Rubric** with the yes/no questions for the judge, e.g. `src/data/product_qa/rubric.yaml`:
-
-```yaml
-must_pass:
-  - id: correct_language
-    question: Is the answer written in the language of the question?
-quality:
-  - id: addresses_request
-    question: Does the answer address the actual question?
-```
-
-**4. Judge prompt**, e.g. `src/prompts/judge/product_qa_v1.txt`. The existing `yes_no_v1.txt` expects shop rules and a date. The gaps `message`, `answer`, `expected` and `question` (the rubric question) are always filled:
-
-```text
-A customer asked: {{ message }}
-
-The bot answered: {{ answer }}
-
-{{ question }}
-
-Give a short reason in English first. Then set "passed" to true for yes or false for no.
-```
-
-**5. Use case file**, e.g. `src/configs/product_qa.yaml`. The mapping says which column belongs to which field:
-
-```yaml
-name: product_qa
-
-datasets:
-  - file: src/data/product_qa/questions.csv
-    fields: {question: question_text, reference: answer_text}
-
-prompt: src/prompts/product_qa/v1.txt
-
-grading:
-  code:
-    max_length:
-    max_seconds:
-  judge:
-    prompt: src/prompts/judge/product_qa_v1.txt
-    rubric: src/data/product_qa/rubric.yaml
-    criteria:
-      correct_language:
-      addresses_request:
-    expectations: true
-```
-
-**6. Start it** with `--config src/configs/product_qa.yaml`, or set it as `usecase` in `config.yaml`.
-
-A new code grader is a small class in `src/prompt_eval/grading/code_graders.py`. Add it to the list `CODE_GRADERS` there and to `grading: code` of the use case.
-
-## Architecture
-
-Each folder in `src/prompt_eval` has one task. `evaluation.py` connects them.
-
-```mermaid
-flowchart TD
-    CLI["Command line or Python import"] --> EV["evaluation.py"]
-    EV --> SET["settings: read and check the config"]
-    EV --> DS["dataset: load test cases"]
-    EV --> AN["answering: build prompts, collect answers"]
-    EV --> GR["grading: code graders and judge"]
-    EV --> RE["reporting: save the run, write the report"]
-    CLI --> REL["release: compare, gate, baseline, regressions"]
-    AN --> M["Interface Model"]
-    GR --> M
-    REL --> M
-    M --> O["OllamaModel"]
-    M --> PF["PromptfooModel"]
-    O --> OL["Ollama, local"]
-    PF --> OL
-```
-
-Two interfaces keep the parts swappable:
-
-| Interface | Task | Implementations |
-|---|---|---|
-| `Model` in `models/base.py` | `run`: prompts in, replies out | `OllamaModel`, `PromptfooModel` |
-| `Grader` in `grading/grade.py` | `grade`: answer in, verdicts out | code graders, judge graders |
-
-The reasons behind these decisions are in [docs/adr](docs/adr).
-
-Technical details:
+## Documentation
 
 | Document | Content |
 |---|---|
-| [architecture.md](docs/technical/architecture.md) | Modules, interfaces, what happens in a run, errors |
-| [configuration.md](docs/technical/configuration.md) | Every setting and which value wins |
-| [file-formats.md](docs/technical/file-formats.md) | Datasets, rubric, run files, baseline, regressions |
-| [grading.md](docs/technical/grading.md) | How each grader decides and its weaknesses |
-| [gate.md](docs/technical/gate.md) | How comparison and gate calculate, with an example |
-| [extending.md](docs/technical/extending.md) | New grader, engine or dataset format |
+| [Architecture](docs/technical/architecture.md) | Parts of the program, what happens in a run, security |
+| [New use case](docs/technical/new-use-case.md) | Step by step with data, prompt, rubric and judge |
+| [Configuration](docs/technical/configuration.md) | Every setting and which value wins |
+| [File formats](docs/technical/file-formats.md) | Datasets, run files, baseline |
+| [Grading](docs/technical/grading.md) | How each check decides, its weaknesses, attacks |
+| [Gate](docs/technical/gate.md) | How comparison and gate calculate, with an example |
+| [Extending](docs/technical/extending.md) | New check, engine or dataset format |
+| [Decisions](docs/adr) | Why we built it this way |
 
-## Data flow
-
-```mermaid
-flowchart TD
-    D["Dataset"] --> C["Cases"]
-    P["Prompt version and context files"] --> Q["Finished prompts"]
-    C --> Q
-    Q --> M["Answer model"]
-    M --> A["answers.json"]
-    A --> CG["Code graders"]
-    A --> J["Judge model"]
-    R["Rubric and expectations"] --> J
-    CG --> G["grades.json"]
-    J --> G
-    G --> RP["report.md"]
-    G --> CMP["compare and gate"]
-    B["Baseline"] --> CMP
-    G -->|"a human picks failures"| REG["Regressions"]
+```text
+config.yaml          central settings
+src/prompt_eval/     the program
+src/configs/         one file per use case
+src/prompts/         prompt versions, also for the judge
+src/data/            questions, expectations and rubrics
+src/context/         fixed texts for a prompt, e.g. the shop rules
+src/notebooks/       guide and background
+tests/               tests of the program, without a real model
+results/             your runs (not committed)
 ```
 
-- The answers are saved **before** grading starts. A crash does not lose them, and `grade` can use them again.
-- The answer model never sees `expected` or `reference`.
-- A failed model call does not stop the run. It is listed in the report.
-- The baseline contains only verdicts, no texts from the dataset.
-- Prompts and answers stay on this computer, because both models run locally.
+## Status
 
-## Tests
+This is a **prototype**. Everything described above works, but keep in mind:
 
-The tests check the program and the files of the use cases. They use fake models, so Ollama is not needed. They say nothing about the quality of a prompt.
+- **The judge can be wrong.** It is not calibrated against human labels yet. Read the examples before you change a prompt.
+- **There is no baseline in the repo yet.** Create one with `baseline` before you use `gate`.
+- **Only single questions.** Conversations with several messages are not supported.
+
+Planned: calibrate the judge, second prompt versions for both use cases, more e-commerce use cases.
+
+## Contributing
+
+Issues and pull requests are welcome. Before you open one, run the same checks as GitHub:
 
 ```powershell
 python -m pip install -r requirements.txt -r requirements-dev.txt
@@ -260,92 +194,17 @@ python -m pytest
 python -m pip_audit -r requirements.txt -r requirements-dev.txt
 ```
 
-| Check | Finds |
-|---|---|
-| `ruff` | Unclean code, missing docstrings, risky code |
-| `pytest` | Broken logic, wrong settings, dataset and prompt files that do not fit together |
-| `pip-audit` | Packages with known vulnerabilities |
+They use fake models, so Ollama is not needed. They check the program, not the quality of a prompt.
 
-GitHub runs all of them for every push and pull request, and also checks that the program starts.
+## Data and sources
 
-## Repo structure
-
-```
-LLM-Prompt-Evaluator-Pipeline/
-├── README.md
-├── config.yaml                       # central settings: use case, models, engine, limits, gate
-├── requirements.txt                  # packages for the program
-├── requirements-dev.txt              # packages for linter and tests
-├── pyproject.toml                    # settings for linter and tests
-├── .github/workflows/tests.yml       # linter and tests on GitHub
-├── tests/                            # tests of the program, without a real model
-├── docs/
-│   ├── adr/                          # why we decided things the way we did
-│   └── technical/                    # how it works in detail
-├── results/                          # run outputs + reports (gitignored)
-│
-└── src/
-    ├── configs/                      # one file per use case: datasets, prompt, active graders
-    ├── prompts/                      # Step 1: prompt versions, never overwrite old ones (also for the judge)
-    ├── context/                      # domain knowledge passed to the prompt as a fixed variable
-    ├── data/                         # Step 2: test data and rubric
-    ├── prompt_eval/                  # Steps 3 to 6: the program
-    │   ├── settings/                 #   config.yaml and use case files
-    │   ├── dataset/                  #   load test cases
-    │   ├── models/                   #   interface Model: Ollama or promptfoo
-    │   ├── answering/                #   Step 3: prompts and answers
-    │   ├── grading/                  #   Step 4: code graders and judge
-    │   ├── reporting/                #   save runs, write the report
-    │   └── release/                  #   Steps 5 and 6: compare, gate, baseline, regressions
-    ├── baselines/                    # saved reference scores (created by "baseline", committed)
-    └── notebooks/                    # the same ideas step by step, for learning
-```
-
-## Workflow in 6 steps
-
-| # | Step | What happens |
+| Data | Source | Used for |
 |---|---|---|
-| 1 | Draft a prompt | New version as a new file |
-| 2 | Create data and criteria | Golden + edge cases, rubric, critical categories |
-| 3 | Run through the model | Fixed model, temperature 0, optional repeats, save the settings with the answers |
-| 4 | Grade | Code graders and judge. Still open: calibrate the judge once against your own labels |
-| 5 | Compare and gate | Against the baseline, per grader and per case, with tolerance. Critical cases must not newly fail |
-| 6 | Change and repeat | Chosen failures into regressions, winner becomes baseline |
+| [Bitext Customer Support](https://huggingface.co/datasets/bitext/Bitext-customer-support-llm-chatbot-training-dataset) | Generated customer messages, CDLA-Sharing-1.0 | Questions in `support` |
+| Amazon Question/Answer Data (UCSD) | Real product questions, for research only | Only to see what customers ask. No texts are in this repo |
 
----
+The shop, its rules and all products are invented. The structure of the prompts follows [Anthropic's prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices): role, clear instructions, XML tags, and the question last.
 
-## Grading methods
+## License
 
-Status: *available* works today, *planned* does not exist yet.
-
-| Method | Measures | Strength | Weakness | Status |
-|---|---|---|---|---|
-| Rules (regex, expected prices) | Clear violations | Cheap, stable | Pattern only | available |
-| Metrics (length, time) | Answer shape and speed | Objective | Says nothing about quality | available |
-| Metrics (tokens, cost) | Effort per answer | Objective | Says nothing about quality | planned |
-| Number grounding | Invented values | Deterministic factuality | Numbers only | available |
-| Judge, binary rubric | Criteria met yes/no | Flexible, explainable | Judge can be wrong | available |
-| Judge, scale 1-10 | Degree of quality | Finer differences | Noisy, tends to favour longer answers | available, information only |
-| Pairwise A/B | Which version is better | More robust than absolute scores | Relative only, double cost | available: `compare --judge` |
-| Consistency across repeats | Unstable cases | Exposes randomness | Needs several runs | available: `repeats` |
-| Human calibration | How far to trust the judge | Makes scores credible | Manual work (about 20-30 cases) | planned |
-| Reference overlap (informational only) | Similarity to a sample answer | Quick signal | Punishes good answers phrased differently, never use as pass criterion | planned |
-
-## Data sources (e-commerce)
-
-| Purpose | Source |
-|---|---|
-| Support Q&A | Bitext Customer Support (Hugging Face `bitext/Bitext-customer-support-llm-chatbot-training-dataset`) |
-| Product questions | Amazon Question/Answer Data (UCSD, per category `qa_*.json.gz`) plus product metadata (`meta_*.json.gz`) |
-
-Answers from these sources are references only. Grading is rubric-based. Check licences before redistributing (Bitext: CDLA-Sharing-1.0).
-
-## Prompting sources
-
-| Technique | Source |
-|---|---|
-| Role | [Anthropic: Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices), "Give Claude a role" |
-| Clear instructions | same guide, "Be clear and direct" |
-| XML tags (`<...>`) | same guide, "Structure prompts with XML tags" |
-| Customer message last | same guide, "Long context prompting" |
-| Examples (from v2) | same guide, "Use examples effectively" |
+The code is licensed under [GPL v3](LICENSE). The questions from Bitext in `src/data/support` (`golden_v1.yaml`, `holdout_v1.yaml`) stay under CDLA-Sharing-1.0, see the first lines of these files.

@@ -1,0 +1,20 @@
+You grade the answer of a product advisor bot. The bot only knows the product data.
+
+<product_data>
+{{ product }}
+</product_data>
+
+<question>
+{{ message }}
+</question>
+
+<answer>
+{{ answer }}
+</answer>
+
+Judge only this one criterion:
+<criterion>
+{{ question }}
+</criterion>
+
+Give a short reason in English first. Then set "passed" to true for yes or false for no.

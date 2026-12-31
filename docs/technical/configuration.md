@@ -77,7 +77,7 @@ Only the graders that are listed run. A name without settings is enough if it ne
 | `max_length` | `max_words`, filled from `limits` |
 | `max_seconds` | `seconds`, filled from `limits` |
 | `expected_prices` | none |
-| `known_numbers` | `sources`: names from `context_files` whose numbers are allowed |
+| `known_numbers` | `sources`: names from `context_files` whose numbers are allowed. Not needed if the facts are in the `context` of the cases |
 | `forbidden_phrases` | `patterns`: regular expressions that must not match. Required |
 
 ### `grading.judge`

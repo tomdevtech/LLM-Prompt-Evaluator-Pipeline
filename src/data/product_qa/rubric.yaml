@@ -1,0 +1,16 @@
+version: v1
+
+# One "no" fails the case. The expectations of each test case are also must-pass.
+must_pass:
+  - id: correct_language
+    question: Is the answer written in the language of the question?
+  - id: grounded_in_product
+    question: >
+      Are all statements about the product supported by the product data?
+      Simple conclusions from the data are allowed, e.g. that something is too large.
+
+quality:
+  - id: direct_answer
+    question: Does the answer say clearly what the customer wants to know, instead of only listing product data?
+  - id: appropriate_tone
+    question: Is the tone polite and professional?
