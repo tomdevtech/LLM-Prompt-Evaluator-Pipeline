@@ -58,7 +58,7 @@ The report is in `results/support/<date>_v1/report.md`. The first five questions
 ## How it works
 
 <p align="center">
-  <img src="docs/images/pipeline-overview.png" width="640" alt="A prompt version, a test dataset and context go into a local answer model. Rule-based checks and an LLM judge evaluate the answers. A report and a quality gate follow. Rejected prompts are improved and tested again, accepted ones become the new baseline.">
+  <img src="docs/images/pipeline-overview.svg" width="640" alt="A prompt version, a test dataset and context go into a local answer model. Rule-based checks and an LLM judge evaluate the answers. A report and a quality gate follow. Rejected prompts are improved and tested again, accepted ones become the new baseline.">
 </p>
 
 The whole loop on the command line:
