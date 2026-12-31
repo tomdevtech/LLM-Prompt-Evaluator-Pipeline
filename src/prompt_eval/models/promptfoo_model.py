@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -66,7 +67,7 @@ class PromptfooModel(Model):
         settings = {key: value for key, value in self.settings.items() if key != "name"}
         if schema:
             settings["passthrough"] = {"format": schema}
-        tests = [{"description": request.label, "vars": {"prompt": request.prompt}} for request in requests]
+        tests = [{"description": request.label, "vars": {"prompt": self._escape(request.prompt)}} for request in requests]
         if schema and "passed" in schema["properties"]:  # so that the promptfoo view shows pass and fail
             for test in tests:
                 test["assert"] = [{"type": "javascript", "value": "JSON.parse(output).passed === true"}]
@@ -76,6 +77,11 @@ class PromptfooModel(Model):
             "providers": [{"id": f"ollama:chat:{self.settings['name']}", "config": settings}],
             "tests": tests,
         }
+
+    @staticmethod
+    def _escape(text: str) -> str:
+        """Protect all braces. Otherwise promptfoo would run `{{ ... }}` from a question, even `{{ env.SECRET }}`."""
+        return re.sub(r"[{}]", lambda brace: f"{{{{ '{brace[0]}' }}}}", text)
 
     def _start(self, config_name: str, result_name: str) -> str:
         """Run promptfoo and return what it printed."""

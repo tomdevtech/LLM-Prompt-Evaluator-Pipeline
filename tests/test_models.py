@@ -6,6 +6,7 @@ from types import SimpleNamespace
 import ollama
 import pytest
 import yaml
+from jinja2 import Environment
 
 from prompt_eval.models.base import Reply, Request
 from prompt_eval.models.factory import create_model
@@ -60,6 +61,13 @@ def test_promptfoo_without_node_is_an_error(tmp_path, monkeypatch):
     monkeypatch.setattr("shutil.which", lambda _: None)
     with pytest.raises(RuntimeError, match=r"Node\.js"):
         PromptfooModel(SETTINGS, tmp_path).run([Request("1", "a")])
+
+
+def test_promptfoo_does_not_run_placeholders_from_a_question(tmp_path):
+    question = "{{ env.SECRET }} {% raw %} {# x #} {{ '{' }}{ 1 }}"
+    [test] = PromptfooModel(SETTINGS, tmp_path)._config([Request("1", question)], None)["tests"]
+    assert "{{ env.SECRET" not in test["vars"]["prompt"]
+    assert Environment().from_string(test["vars"]["prompt"]).render() == question  # noqa: S701 - plain text
 
 
 def test_promptfoo_keeps_the_order(tmp_path, monkeypatch):
