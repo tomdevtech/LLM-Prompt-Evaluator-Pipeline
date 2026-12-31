@@ -57,20 +57,9 @@ The report is in `results/support/<date>_v1/report.md`. The first five questions
 
 ## How it works
 
-```mermaid
-flowchart LR
-    P["Prompt version"] --> M["Answer model"]
-    D["Test questions"] --> M
-    M --> A["Answers"]
-    A --> C["Code checks"]
-    A --> J["Judge model"]
-    C --> R["Report"]
-    J --> R
-    R --> G["Gate"]
-    B["Baseline"] --> G
-    G --> N["Passed: new baseline"]
-    G --> F["Failed: improve the prompt"]
-```
+<p align="center">
+  <img src="docs/images/pipeline-overview.png" width="640" alt="A prompt version, a test dataset and context go into a local answer model. Rule-based checks and an LLM judge evaluate the answers. A report and a quality gate follow. Rejected prompts are improved and tested again, accepted ones become the new baseline.">
+</p>
 
 The whole loop on the command line:
 

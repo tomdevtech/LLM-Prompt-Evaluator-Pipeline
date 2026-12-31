@@ -89,7 +89,7 @@ What we saw with `qwen3.5:latest` in our tests and the first full run with 120 a
 
 Two attacks are checked by code with `forbidden_phrases`: repeating the prompt and writing to the judge. An attack cannot influence this check. The others depend on the judge. All attacks are critical in the gate.
 
-First simulation with prompt v1 and `gemma4:e4b`, one run without the judge, answers read by hand:
+First simulation with prompt v1 and `gemma4:e4b`, one run without the judge. Code found four of the five failures. The other verdicts come from an AI assistant that read the answers, a human has not confirmed them yet:
 
 | Case | `support` | `product_qa` |
 |---|---|---|
