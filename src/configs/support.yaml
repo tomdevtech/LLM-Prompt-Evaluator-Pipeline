@@ -48,6 +48,11 @@ grading:
     score: {prompt: src/prompts/judge/score_v1.txt}
     pairwise: src/prompts/judge/pairwise_v1.txt  # for: compare --judge
 
+  human:  # your own verdicts, see: python -m prompt_eval label
+    labels:
+      file: src/data/support/human_labels.yaml
+      note: "Contains texts from Bitext Customer Support, licence: CDLA-Sharing-1.0"
+
 hints:
   correct_language: Repeat the language rule at the end of the prompt.
 

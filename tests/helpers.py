@@ -3,10 +3,10 @@
 import json
 
 from prompt_eval import Answer, Case
-from prompt_eval.models.base import Model, Reply, Request
+from prompt_eval.models.base import Engine, Reply, Request
 
 
-class FakeModel(Model):
+class FakeEngine(Engine):
     """Replies with a function instead of a real model and remembers the requests."""
 
     def __init__(self, reply):

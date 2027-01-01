@@ -34,7 +34,7 @@ Changing a prompt is easy. Knowing whether it got better is not: one answer impr
 - **Two kinds of checks.** Code finds wrong prices, invented numbers and forbidden phrases. A second model judges what code cannot understand, e.g. whether the answer is in the customer's language.
 - **A clear decision.** A gate compares every new version with a baseline. Critical cases must not newly fail.
 - **Attacks included.** Every use case has messages that try to steer the bot, e.g. "ignore all rules".
-- **Private and free.** Both models run on your computer with [Ollama](https://ollama.com). Questions and answers are not sent to a cloud model.
+- **Private and free by default.** Both models run on your computer with [Ollama](https://ollama.com). You can also choose LM Studio, vLLM or a cloud service, see [Settings](#settings).
 - **Not tied to one bot.** A new use case only needs data, prompts and one config file.
 
 ## Quick start
@@ -73,7 +73,16 @@ The whole loop on the command line:
 | 6. Decide | `python -m prompt_eval gate` |
 | 7. Keep important failures as new test cases | `python -m prompt_eval regressions --add <id>` |
 
-`grade` checks saved answers again, e.g. after you changed a check. Every command explains itself with `--help`.
+More commands:
+
+| Question | Command |
+|---|---|
+| How did all prompt versions do? | `python -m prompt_eval metrics` |
+| Which answers should I grade myself? | `python -m prompt_eval label` |
+| Do the checks agree with my verdicts? | `python -m prompt_eval agreement` |
+| What changes if I change a check? | `python -m prompt_eval grade` |
+
+Every command explains itself with `--help`.
 
 **In a pipeline**, the exit code decides: `0` = passed, `1` = a must-pass check or the gate failed, `2` = the run itself failed.
 
@@ -123,7 +132,7 @@ The guide leads through the whole loop with five small questions. It writes ever
 | [1_prompt](src/notebooks/guide/1_prompt.ipynb) | write a prompt and try it by hand |
 | [2_dataset](src/notebooks/guide/2_dataset.ipynb) | write test questions and load your own file |
 | [3_run](src/notebooks/guide/3_run.ipynb) | let the model answer all questions |
-| [4_grade](src/notebooks/guide/4_grade.ipynb) | grade with code and a judge, and read the report |
+| [4_grade](src/notebooks/guide/4_grade.ipynb) | grade with code, a judge and your own labels, and read the report |
 | [5_improve](src/notebooks/guide/5_improve.ipynb) | write v2, compare it with v1 and check the gate |
 
 Curious about the inside? The notebooks in [how_it_works](src/notebooks/how_it_works) build running and grading from scratch.
@@ -132,10 +141,24 @@ Curious about the inside? The notebooks in [how_it_works](src/notebooks/how_it_w
 
 | File | Contains |
 |---|---|
-| [`config.yaml`](config.yaml) | What all use cases share: both models, engine, repeats, limits and gate rules |
+| [`config.yaml`](config.yaml) | What all use cases share: both models, engine, repeats, limits, gate rules and metrics |
 | `src/configs/<name>.yaml` | What belongs to one use case: questions, prompt version, active checks and critical cases |
 
-If a value is in both files, the use case wins. `engine` decides who asks the models: `python` asks Ollama directly, `promptfoo` sends the same prompts through [promptfoo](https://www.promptfoo.dev) (needs Node.js).
+If a value is in both files, the use case wins.
+
+**Other platforms.** `platform` decides where a model runs, separately for the answers and the judge. `openai_compatible` works with services that use the chat API of OpenAI, e.g. LM Studio or vLLM:
+
+```yaml
+judge_model:
+  platform: openai_compatible
+  url: http://localhost:1234/v1
+  api_key_env: MY_API_KEY  # only if the service needs a key: name of the environment variable, never the key
+  name: my-judge-model
+```
+
+With a cloud service, all questions and answers leave your computer and can cost money. Start with `--limit 5`.
+
+**Other engines.** `engine` decides who sends the prompts: `python` is our own code, `promptfoo` uses [promptfoo](https://www.promptfoo.dev) (needs Node.js). Every engine works with both platforms.
 
 ## Documentation
 
@@ -147,7 +170,7 @@ If a value is in both files, the use case wins. `engine` decides who asks the mo
 | [File formats](docs/technical/file-formats.md) | Datasets, run files, baseline |
 | [Grading](docs/technical/grading.md) | How each check decides, its weaknesses, attacks |
 | [Gate](docs/technical/gate.md) | How comparison and gate calculate, with an example |
-| [Extending](docs/technical/extending.md) | New check, engine or dataset format |
+| [Extending](docs/technical/extending.md) | New check, platform, engine, metric or dataset format |
 | [Decisions](docs/adr) | Why we built it this way |
 
 ```text
@@ -166,7 +189,7 @@ results/             your runs (not committed)
 
 This is a **prototype**. Everything described above works, but keep in mind:
 
-- **The judge can be wrong.** It is not calibrated against human labels yet. Read the examples before you change a prompt.
+- **The judge can be wrong.** It is not calibrated yet: the tools for human labels are ready, the labels are not. Read the examples before you change a prompt.
 - **There is no baseline in the repo yet.** Create one with `baseline` before you use `gate`.
 - **Only single questions.** Conversations with several messages are not supported.
 
@@ -178,6 +201,9 @@ This is a **prototype**. Everything described above works, but keep in mind:
 - [x] Checks by code and by a local judge model
 - [x] Comparison with a baseline and a quality gate
 - [x] Prompt injection cases for both use cases
+- [x] One interface each for platforms, engines, checks and metrics
+- [x] More platforms than Ollama, with the chat API of OpenAI
+- [x] An overview of the metrics across all prompt versions
 
 **Now: v0.1.0, the first complete results**
 
@@ -186,11 +212,9 @@ This is a **prototype**. Everything described above works, but keep in mind:
 
 **Next: more reliable and more flexible**
 
-- [ ] Human labels, to see how far the judge can be trusted
-- [ ] An overview of the metrics across all prompt versions
+- [ ] Human labels for about 20 answers, to see how far the judge can be trusted
 - [ ] More checks
-- [ ] Redesigned interfaces for models and graders
-- [ ] More model platforms besides Ollama
+- [ ] Test more platforms, so far only Ollama with both APIs
 
 **Later**
 

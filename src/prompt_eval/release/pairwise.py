@@ -6,9 +6,10 @@ from dataclasses import dataclass
 from typing import ClassVar
 
 from prompt_eval.answering.answerer import Answer
-from prompt_eval.grading.judge import JudgePrompt
-from prompt_eval.models.base import Model, Reply, Request
-from prompt_eval.models.factory import create_model
+from prompt_eval.grading.grade import GraderContext
+from prompt_eval.grading.judge_prompt import JudgePrompt
+from prompt_eval.models.base import Engine, Reply, Request
+from prompt_eval.models.factory import create_engine
 from prompt_eval.reporting.run_result import RunResult
 from prompt_eval.settings.config import EvalConfig
 
@@ -37,14 +38,14 @@ class PairwiseJudge:
         "required": ["reason", "winner"],
     }
 
-    def __init__(self, model: Model, prompt: JudgePrompt):
+    def __init__(self, judge: Engine, prompt: JudgePrompt):
         """Remember the judge and its prompt.
 
         Args:
-            model: The judge model.
+            judge: Asks the judge model.
             prompt: The prompt with the gaps `answer_1` and `answer_2`.
         """
-        self.model = model
+        self.judge = judge
         self.prompt = prompt
 
     @classmethod
@@ -63,12 +64,10 @@ class PairwiseJudge:
         settings = config.grading.get("judge") or {}
         if "pairwise" not in settings:
             raise ValueError("the config needs 'pairwise' in 'grading.judge'")
-        texts = {
-            gap: config.context_files[name].read_text(encoding="utf-8")
-            for gap, name in (settings.get("context") or {}).items()
-        }
-        prompt = JudgePrompt(settings["pairwise"], texts, config.case_variables, {"answer_1", "answer_2"})
-        return cls(create_model(settings["model"], config.engine, config.promptfoo_folder), prompt)
+        prompt = JudgePrompt.create(
+            settings["pairwise"], GraderContext.from_config(config, "judge"), {"answer_1", "answer_2"}
+        )
+        return cls(create_engine(settings["model"], config.engine, config.results_folder), prompt)
 
     def compare(self, old: RunResult, new: RunResult) -> list[Winner]:
         """Compare all answers that exist in both runs. A version only wins if it wins in both orders.
@@ -88,7 +87,7 @@ class PairwiseJudge:
         ]
         different = [pair for pair in pairs if pair[0].text.strip() != pair[1].text.strip()]
         requests = [self._request(*order) for a, b in different for order in ((a, b), (b, a))]
-        replies = iter(self.model.run(requests) if requests else [])
+        replies = iter(self.judge.run(requests) if requests else [])
         winners = []
         for a, b in pairs:
             if a.text.strip() == b.text.strip():

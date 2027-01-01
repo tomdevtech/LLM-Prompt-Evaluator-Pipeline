@@ -1,23 +1,23 @@
-"""Creates the model for the engine chosen in the settings."""
+"""Connects engine and platform as chosen in the settings."""
 
 from pathlib import Path
 
-from prompt_eval.models.base import Model
-from prompt_eval.models.ollama_model import OllamaModel
-from prompt_eval.models.promptfoo_model import PromptfooModel
+from prompt_eval.models.base import Engine, ModelSettings, engines, platforms
 
 
-def create_model(settings: dict, engine: str, folder: Path) -> Model:
-    """Create a model for the chosen engine.
+def create_engine(model: dict, engine: str, folder: Path) -> Engine:
+    """Create everything that is needed to ask a model.
 
     Args:
-        settings: Name and options of the model.
-        engine: `python` or `promptfoo`.
-        folder: Where promptfoo puts its files.
+        model: The `model` or `judge_model` section of the config.
+        engine: Who sends the prompts, e.g. `python`.
+        folder: The results folder. The engine gets its own folder inside.
 
     Returns:
-        The model, ready to use.
+        The engine, ready to use.
+
+    Raises:
+        ValueError: If a setting, the platform or the engine is wrong.
     """
-    if engine == "promptfoo":
-        return PromptfooModel(settings, folder)
-    return OllamaModel(**settings)
+    settings = ModelSettings.from_config(model)
+    return engines.get(engine)(platforms.get(settings.platform)(settings), folder / engine)

@@ -14,6 +14,7 @@
 | Criteria from `quality` of the rubric | judge | no |
 | `expected_1`, `expected_2`, ... | judge | yes |
 | `score` | judge | no |
+| `human` | human | no, only information |
 
 ## Code graders
 
@@ -52,18 +53,18 @@ The judge sees both answers twice, in swapped order. A version only wins if it w
 | Method | Strength | Weakness | Status |
 |---|---|---|---|
 | Rules (regex, expected prices, known numbers) | Cheap, always the same result | Only finds patterns and numbers | available |
-| Metrics (length, time) | Objective | Says nothing about quality | available |
-| Metrics (tokens, cost) | Objective | Says nothing about quality | planned |
+| Metrics (length, time, tokens) | Objective | Says nothing about quality | available: `metrics` |
+| Metrics (cost) | Objective | Says nothing about quality | planned |
 | Judge with yes/no questions | Flexible, gives a reason | Can be wrong | available |
 | Judge with a mark from 1 to 10 | Finer differences | Noisy, tends to favour longer answers | available, information only |
 | Judge compares two versions | More robust than marks | Only relative, double cost | available: `compare --judge` |
 | Several repeats | Shows unstable cases | Takes longer | available: `repeats` |
-| Calibration by a human | Shows how far to trust the judge | Manual work, 20 to 30 answers | planned |
+| Labels by a human | Show how far to trust the judge | Manual work, 20 to 30 answers | available: `label` and `agreement` |
 | Similarity to a sample answer | Quick signal | Punishes good answers with other words, never use it as a pass criterion | planned, information only |
 
 ## How reliable is the judge?
 
-We have **not calibrated** it yet. For that, a human has to grade about 20 to 30 answers and compare the verdicts with the judge.
+We have **not calibrated** it yet. For that, a human has to grade about 20 to 30 answers, see [Human labels](#human-labels).
 
 What we saw with `qwen3.5:latest` in our tests and the first full run with 120 answers of `support`:
 
@@ -74,6 +75,24 @@ What we saw with `qwen3.5:latest` in our tests and the first full run with 120 a
 | Without the expectations, the order decided the pairwise comparison | The pairwise prompt contains them too |
 | It sometimes claims that something is missing although it is in the answer, e.g. in `express_after_cutoff` | The score is only information |
 | It judges `addresses_request` too strictly, e.g. in `create_account_2` | Open: a new prompt version after the calibration |
+
+## Human labels
+
+1. `python -m prompt_eval label` writes 20 answers of the latest run into the label file. Half of them failed a must-pass check, if there are enough.
+2. Write `yes` or `no` behind every `passed`: is this answer good enough for a customer? Do this before you look at the report.
+3. `python -m prompt_eval agreement` compares your verdicts with the checks. No model is asked.
+
+| Result | Meaning | What to do |
+|---|---|---|
+| False alarm | You accept the answer, a check does not | Look at the named check. Is its question or pattern too strict? |
+| Miss | You reject the answer, the judge does not | Is a question missing in the rubric, or an expectation? |
+| Not graded | The judge gave no verdict to at least one question | Nothing, these answers are left out |
+
+- There is one verdict per answer, not one per check. This keeps the work small. A false alarm still names the check.
+- Misses by code are normal, because code only looks for certain things.
+- `label` picks failures more often, so the agreement is not the error rate for all answers.
+- A label belongs to exactly this text. Answers of a new prompt version need new labels.
+- Labels are saved with question and answer. If you commit the file, the licence of the dataset applies.
 
 ## Attacks on the bot
 

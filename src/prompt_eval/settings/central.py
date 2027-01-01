@@ -10,7 +10,7 @@ CENTRAL_FILE = Path("config.yaml")
 class CentralConfig:
     """The settings that all use cases share. Values of the use case always win."""
 
-    SECTIONS = frozenset({"usecase", "model", "judge_model", "run", "limits", "gate"})
+    SECTIONS = frozenset({"usecase", "model", "judge_model", "run", "limits", "gate", "metrics"})
     RUN = frozenset({"engine", "repeats", "limit", "results_folder"})
     LIMITS = frozenset({"max_words", "max_seconds", "min_score"})
 
@@ -30,6 +30,7 @@ class CentralConfig:
         self.run = data.get("run") or {}
         self.limits = data.get("limits") or {}
         self.gate = data.get("gate") or {}
+        self.metrics = data.get("metrics")
         for where, settings, allowed in (
             ("", data, self.SECTIONS),
             ("run: ", self.run, self.RUN),
@@ -63,11 +64,24 @@ class CentralConfig:
             The combined settings. Values of the use case win.
         """
         data = {**{name: value for name, value in self.run.items() if value is not None}, **usecase}
-        if model := {**self.model, **(usecase.get("model") or {})}:
+        if model := self._merge_model(self.model, usecase.get("model")):
             data["model"] = model
+        if self.metrics:
+            data.setdefault("metrics", self.metrics)
         data["gate"] = {**self.gate, **(usecase.get("gate") or {})}
         data["grading"] = self._apply_to_graders(usecase.get("grading") or {})
         return data
+
+    @staticmethod
+    def _merge_model(central: dict, own: dict | None) -> dict:
+        """Combine two models value by value, also inside `options`. Options never move to another platform."""
+        own = own or {}
+        if own.get("platform", central.get("platform")) != central.get("platform"):
+            central = {}
+        model = {**central, **own}
+        if options := {**(central.get("options") or {}), **(own.get("options") or {})}:
+            model["options"] = options
+        return model
 
     def _apply_to_graders(self, grading: dict) -> dict:
         """Give the active graders their limits and the judge its model."""
@@ -78,7 +92,7 @@ class CentralConfig:
             self._fill(code, "max_seconds", seconds="max_seconds")
         if grading.get("judge"):
             judge = grading["judge"] = dict(grading["judge"])
-            if model := {**self.judge_model, **(judge.get("model") or {})}:
+            if model := self._merge_model(self.judge_model, judge.get("model")):
                 judge["model"] = model
             if judge.get("score"):
                 self._fill(judge, "score", min_score="min_score")
@@ -86,6 +100,6 @@ class CentralConfig:
 
     def _fill(self, graders: dict, name: str, **settings: str) -> None:
         """Add missing settings of one active grader from `limits`."""
-        if name in graders:
+        if name in graders and graders[name] is not False:  # false = switched off
             defaults = {key: self.limits[limit] for key, limit in settings.items() if limit in self.limits}
             graders[name] = {**defaults, **(graders[name] or {})}

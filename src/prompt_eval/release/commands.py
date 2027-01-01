@@ -1,12 +1,18 @@
-"""Command line for steps 5 and 6.
+"""Command line for everything after a run.
 
 Exit codes for pipelines: 0 = passed, 1 = gate failed, 2 = not comparable or wrong input.
 """
 
 import argparse
+from dataclasses import replace
 from pathlib import Path
 
-from prompt_eval.evaluation import latest_runs
+from prompt_eval.evaluation import all_runs, latest_runs, save_graded
+from prompt_eval.grading.graders.human_graders import HumanGrader
+from prompt_eval.grading.grading import Grading
+from prompt_eval.labels.agreement import Agreement
+from prompt_eval.metrics.base import metrics
+from prompt_eval.metrics.overview import Overview
 from prompt_eval.release.compare import Comparison
 from prompt_eval.release.gate import Gate, GateRules
 from prompt_eval.release.pairwise import PairwiseJudge
@@ -17,7 +23,7 @@ from prompt_eval.settings.config import EvalConfig
 
 
 def add_commands(commands: argparse._SubParsersAction, shared: argparse.ArgumentParser) -> None:
-    """Add the commands for steps 5 and 6 to the main parser.
+    """Add all commands that use saved runs to the main parser.
 
     Args:
         commands: The commands of `python -m prompt_eval`.
@@ -41,6 +47,19 @@ def add_commands(commands: argparse._SubParsersAction, shared: argparse.Argument
     regressions.add_argument("folder", type=Path, nargs="?", help="default: the latest run")
     regressions.add_argument("--add", nargs="+", metavar="ID", default=[], help="cases to keep")
     regressions.set_defaults(run=lambda args: keep_failures(*_config_and_run(args), args.add))
+
+    numbers = commands.add_parser("metrics", parents=[shared], help="all prompt versions in one table")
+    numbers.add_argument("--all", action="store_true", help="every run, not only one per version")
+    numbers.set_defaults(run=lambda args: show_metrics(EvalConfig.load(args.config), args.all))
+
+    label = commands.add_parser("label", parents=[shared], help="collect answers that you grade yourself")
+    label.add_argument("folder", type=Path, nargs="?", help="default: the latest run")
+    label.add_argument("--count", type=int, default=20, help="how many answers, default: 20")
+    label.set_defaults(run=lambda args: collect_labels(*_config_and_run(args), args.count))
+
+    agreement = commands.add_parser("agreement", parents=[shared], help="do the checks agree with your labels?")
+    agreement.add_argument("folder", type=Path, nargs="?", help="default: the latest run")
+    agreement.set_defaults(run=lambda args: check_agreement(*_config_and_run(args)))
 
 
 def _config_and_run(args: argparse.Namespace) -> tuple[EvalConfig, Path]:
@@ -157,4 +176,77 @@ def keep_failures(config: EvalConfig, run_folder: Path, chosen: list[str]) -> in
     cases = {answer.case.id: answer.case for answer in run.answers}
     added = RegressionFile(**config.regressions).add([cases[case_id] for case_id in dict.fromkeys(chosen)])
     print(f"Added {len(added)} cases to {config.regressions['file']}")
+    return 0
+
+
+def show_metrics(config: EvalConfig, every_run: bool) -> int:
+    """Print the metrics of all prompt versions.
+
+    Args:
+        config: The settings of the use case.
+        every_run: Show every run instead of one per version.
+
+    Returns:
+        The exit code, always 0.
+
+    Raises:
+        ValueError: If a metric is unknown or there is no saved run.
+    """
+    active = [metrics.get(name)() for name in config.metrics]
+    latest_runs(config)  # a clear error if there are none
+    runs = [RunResult.load(folder) for folder in all_runs(config)]
+    print(Overview(runs if every_run else Overview.best_runs(runs), active).to_text())
+    return 0
+
+
+def _human_grader(config: EvalConfig) -> HumanGrader:
+    """Find the grader with the labels in the config."""
+    graders = [g for g in Grading.create_graders(config, "human") if isinstance(g, HumanGrader)]
+    if not graders:
+        raise ValueError("the config needs 'labels' with a 'file' in 'grading.human'")
+    return graders[0]
+
+
+def collect_labels(config: EvalConfig, run_folder: Path, count: int) -> int:
+    """Write answers into the label file, so that a human can grade them.
+
+    Args:
+        config: The settings of the use case.
+        run_folder: The folder of the run.
+        count: How many answers to add.
+
+    Returns:
+        The exit code, always 0.
+
+    Raises:
+        ValueError: If the config names no label file or the count is too small.
+    """
+    if count < 1:
+        raise ValueError("--count must be at least 1")
+    labels = _human_grader(config).file
+    added = labels.add(RunResult.load(run_folder), count)
+    print(f"Added {added} answers to {labels.file}. Write yes or no behind every 'passed', then start 'agreement'.")
+    return 0
+
+
+def check_agreement(config: EvalConfig, run_folder: Path) -> int:
+    """Add the human labels to a run and compare the checks with them. No model is asked.
+
+    Args:
+        config: The settings of the use case.
+        run_folder: The folder of the run.
+
+    Returns:
+        The exit code, always 0.
+
+    Raises:
+        ValueError: If no answer of this run has a label.
+    """
+    run = RunResult.load(run_folder)
+    labels = Grading([_human_grader(config)]).run([answer for answer in run.answers if not answer.error])
+    if not labels:
+        raise ValueError("no answer of this run has a label yet, start with: python -m prompt_eval label")
+    run = replace(run, grades=[grade for grade in run.grades if grade.method != "human"] + labels)
+    save_graded(run, config, run_folder)
+    print(Agreement(run).to_text())
     return 0

@@ -9,7 +9,7 @@ Paths are relative to the folder the program is started from. Always start it fr
 3. `config.yaml`
 4. The default in the code
 
-`model` and `gate` are combined value by value. A use case can therefore change only the temperature and keep the rest. Unknown settings at the top level, in `run`, `limits`, `gate` and `grading` stop the program, so typos are noticed.
+`model` (also its `options`) and `gate` are combined value by value. A use case can therefore change only the temperature and keep the rest. If it chooses another `platform`, nothing is taken over from the central model. Unknown settings at the top level, in `run`, `limits`, `gate` and `grading` stop the program, so typos are noticed.
 
 ## `config.yaml`
 
@@ -18,7 +18,7 @@ Paths are relative to the folder the program is started from. Always start it fr
 | `usecase` | path | Use case file for all commands without `--config` |
 | `model` | mapping | The model that writes the answers, see below |
 | `judge_model` | mapping | The model that grades. Should not be the same model |
-| `run.engine` | `python` or `promptfoo` | Who asks the models. Default `python` |
+| `run.engine` | `python` or `promptfoo` | Who sends the prompts. Default `python` |
 | `run.repeats` | number from 1 | How often every question is answered. Default 1 |
 | `run.limit` | number or empty | Only the first N cases. Empty means all |
 | `run.results_folder` | path | Where runs are saved. Default `results` |
@@ -26,19 +26,32 @@ Paths are relative to the folder the program is started from. Always start it fr
 | `limits.max_seconds` | number | Limit for the grader `max_seconds` |
 | `limits.min_score` | 1 to 10 | Lowest mark that passes for the grader `score` |
 | `gate.*` | | Rules for new prompt versions, see [gate.md](gate.md) |
+| `metrics` | list | Numbers shown by the command `metrics`, see below |
 
 ### Model settings
 
 | Setting | Effect |
 |---|---|
-| `name` | Name of the model in Ollama. Required |
+| `name` | Name of the model on the platform. Required |
+| `platform` | Where the model runs: `ollama` (default) or `openai_compatible` |
+| `url` | Address of the platform. Required for `openai_compatible`, e.g. `http://localhost:1234/v1` |
+| `api_key_env` | Name of the environment variable with the API key, only for `openai_compatible`. Never write the key itself into a file |
 | `temperature` | 0 = as constant as possible |
 | `seed` | Start value for randomness. Keep it fixed |
-| `num_ctx` | How many tokens fit into the model, prompt and answer together. If it is too small, Ollama cuts the prompt |
-| `num_predict` | Maximum length of the answer in tokens |
-| `think` | Whether the model may think before it answers. Default `false` |
+| `max_tokens` | Maximum length of the answer in tokens |
+| `options` | Settings that only this platform knows, passed on unchanged |
 
-All settings except `name` and `think` are passed to Ollama as options, so other Ollama options work too.
+Useful `options`:
+
+| Platform | Option | Effect |
+|---|---|---|
+| `ollama` | `num_ctx` | How many tokens fit into the model, prompt and answer together. If it is too small, Ollama cuts the prompt |
+| `ollama` | `think` | Whether the model may think before it answers. Default `false` |
+| `openai_compatible` | any field of the request | E.g. `max_completion_tokens` for models that refuse `max_tokens`. Leave out `max_tokens` then |
+
+Not every service supports everything. `openai_compatible` needs two things: the address `<url>/chat/completions`, and for the judge replies in a fixed JSON format (`response_format` with `json_schema`). Some services ignore `seed`. There is no automatic retry, so a service with a limit per minute can refuse some calls. Try a new platform with `run --limit 5` first.
+
+Do not change platform or model between two prompt versions. Such runs are not comparable, and the program refuses it.
 
 Even with temperature 0 and a fixed seed, the same prompt can lead to different answers. We saw this with `shipping_below_threshold`. Use `repeats` to find such cases.
 
@@ -67,10 +80,11 @@ To override something from `config.yaml`:
 | `limits.max_words` | `grading.code.max_length.max_words` |
 | `limits.max_seconds` | `grading.code.max_seconds.seconds` |
 | `limits.min_score` | `grading.judge.score.min_score` |
+| `metrics` | `metrics` at the top level |
 
 ### `grading.code`
 
-Only the graders that are listed run. A name without settings is enough if it needs none.
+Only the graders that are listed run. A name without settings is enough if it needs none. `false` switches a grader off, also below `grading.judge`.
 
 | Grader | Settings |
 |---|---|
@@ -94,6 +108,26 @@ Only the graders that are listed run. A name without settings is enough if it ne
 | `score` | `prompt` and `min_score`: a mark from 1 to 10 |
 | `pairwise` | Prompt for `compare --judge` |
 | `model` | Another judge for this use case |
+
+### `grading.human`
+
+| Setting | Effect |
+|---|---|
+| `labels.file` | File with your own verdicts. `label` creates it, see [grading.md](grading.md#human-labels) |
+| `labels.note` | Optional text for its first lines, e.g. the licence of the texts |
+
+Labels are only information. They never fail a case and do not change comparison, gate or baseline.
+
+## Metrics
+
+| Metric | Meaning |
+|---|---|
+| `pass_rate` | Share of answers that passed all must-pass checks |
+| `quality_rate` | Share of passed quality checks, e.g. tone |
+| `average_score` | Average mark of the judge, only information |
+| `median_seconds` | Typical response time |
+| `average_words` | Length of the answers |
+| `average_tokens` | Prompt and answer together. `-` for runs made before 2027 |
 
 ## Gaps in prompts
 

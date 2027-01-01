@@ -6,9 +6,9 @@ from dataclasses import replace
 import pytest
 import yaml
 
-from helpers import FakeModel, judge_reply, make_answer
+from helpers import FakeEngine, judge_reply, make_answer
 from prompt_eval import Case, DatasetLoader, Grade, RunResult
-from prompt_eval.grading.judge import JudgePrompt
+from prompt_eval.grading.judge_prompt import JudgePrompt
 from prompt_eval.release.compare import Comparison, NotComparable
 from prompt_eval.release.gate import Gate, GateRules
 from prompt_eval.release.pairwise import PairwiseJudge
@@ -53,6 +53,13 @@ def test_scorecard_survives_saving_and_contains_no_texts(tmp_path):
     card.save(tmp_path / "new" / "base.json")
     assert Scorecard.load(tmp_path / "new" / "base.json") == card
     assert "Secret" not in (tmp_path / "new" / "base.json").read_text(encoding="utf-8")
+
+
+def test_human_labels_do_not_change_the_comparison():
+    run = make_run([True])
+    human = Grade("a", "human", "human", False, "", must_pass=False)
+    labelled = replace(run, grades=[*run.grades, human], grading={"human": {"labels": {}}})
+    assert Scorecard.from_run(labelled) == Scorecard.from_run(run)
 
 
 @pytest.mark.parametrize(
@@ -146,7 +153,7 @@ def test_pairwise_needs_both_orders(tmp_path, reply, version):
     old, new = (
         replace(make_run([True]), answers=[make_answer(text), make_answer("same", "b")]) for text in ("bad", "good")
     )
-    model = FakeModel(reply)
+    model = FakeEngine(reply)
     winners = PairwiseJudge(model, prompt).compare(old, new)
     assert [winner.version for winner in winners] == [version, "tie"]
     assert len(model.requests) == 2, "identical answers need no judge"

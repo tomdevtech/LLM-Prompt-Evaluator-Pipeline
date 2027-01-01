@@ -7,6 +7,9 @@ Everything is set in `config.yaml`, so start it from the repo root:
     python -m prompt_eval gate           is the latest run good enough?
     python -m prompt_eval baseline       make the latest run the new baseline
     python -m prompt_eval regressions    show failed cases and keep chosen ones
+    python -m prompt_eval metrics        all prompt versions in one table
+    python -m prompt_eval label          collect answers that you grade yourself
+    python -m prompt_eval agreement      do the checks agree with your labels?
 
 Exit codes: 0 = all must-pass checks passed, 1 = something must change or the gate failed, 2 = the run itself failed.
 """

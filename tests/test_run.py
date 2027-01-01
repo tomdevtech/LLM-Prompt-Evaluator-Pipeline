@@ -125,3 +125,40 @@ def test_from_baseline_to_regression(start, shop, monkeypatch, capsys):
     assert "What is shipping?" in Path("regressions.yaml").read_text(encoding="utf-8")
     assert start("regressions", "--add", "unknown") == 2
     assert start("baseline", "--force") == 0
+
+
+def test_from_labels_to_agreement(start, shop, capsys):
+    start("run")
+    assert start("agreement") == 2, "there are no labels yet"
+    assert start("label", "--count", "0") == 2
+    assert start("label") == 0
+    labels = Path("labels.yaml")
+    assert "# Invented answers" in labels.read_text(encoding="utf-8")
+    labels.write_text(labels.read_text(encoding="utf-8").replace("passed:", "passed: no", 1), encoding="utf-8")
+
+    asked = len(shop.judge.requests)
+    capsys.readouterr()
+    assert start("agreement") == 0
+    assert start("agreement") == 0, "a second start must not add the labels twice"
+    assert "Human labels: 1 (0 good, 1 bad)" in capsys.readouterr().out
+    assert len(shop.judge.requests) == asked, "no model is needed"
+    [report] = Path("results").rglob("report.md")
+    assert "| human | human | 0 | 1 | 0 |" in report.read_text(encoding="utf-8")
+
+
+def test_metrics_of_all_versions(start, shop, monkeypatch, capsys):
+    assert start("metrics") == 2, "there is no run yet"
+    set_time(monkeypatch, 1)
+    start("run")
+    Path("v2.txt").write_text("{{ rules }} {{ question }}", encoding="utf-8")
+    shop.usecase["prompt"] = "v2.txt"
+    shop.write()
+    shop.model.reply = lambda request: "It costs 5 €"
+    set_time(monkeypatch, 2)
+    start("run")
+    capsys.readouterr()
+    assert start("metrics") == 0
+    header, v1, v2 = capsys.readouterr().out.splitlines()
+    assert header.split() == ["prompt", "run", "answers", "pass_rate", "average_words"]
+    assert v1.split() == ["v1", "2027-01-01_00-00-01", "2", "100%", "4"]
+    assert v2.split()[0::3] == ["v2", "0%"]

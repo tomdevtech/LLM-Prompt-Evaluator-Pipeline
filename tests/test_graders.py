@@ -4,9 +4,9 @@ import json
 
 import pytest
 
-from helpers import FakeModel, judge_reply, make_answer
+from helpers import FakeEngine, judge_reply, make_answer
 from prompt_eval import Answer, Case
-from prompt_eval.grading.code_graders import (
+from prompt_eval.grading.graders.code_graders import (
     ExpectedPrices,
     ForbiddenPhrases,
     KnownNumbers,
@@ -14,8 +14,9 @@ from prompt_eval.grading.code_graders import (
     MaxSeconds,
     find_numbers,
 )
+from prompt_eval.grading.graders.judge_graders import CriterionJudge, ExpectationJudge, ScoreJudge
 from prompt_eval.grading.grading import Grading
-from prompt_eval.grading.judge import CriterionJudge, ExpectationJudge, JudgePrompt, ScoreJudge
+from prompt_eval.grading.judge_prompt import JudgePrompt
 from prompt_eval.models.base import Reply
 
 
@@ -106,7 +107,7 @@ def test_failed_judge_is_not_a_failed_answer(prompt, reply):
 
 
 def test_replies_reach_the_right_grader(prompt):
-    judge = FakeModel(lambda request: judge_reply(request, passed="|A|" not in request.prompt))
+    judge = FakeEngine(lambda request: judge_reply(request, passed="|A|" not in request.prompt))
     grading = Grading([MaxLength(5), ExpectationJudge(prompt)], judge)
     answers = [
         make_answer("A", "first", expected=["x", "y"]),

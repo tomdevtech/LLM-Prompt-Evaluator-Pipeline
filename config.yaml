@@ -5,24 +5,28 @@ usecase: src/configs/support.yaml  # datasets, prompt version and active graders
 
 # Writes the answers
 model:
+  platform: ollama  # where the model runs: ollama or openai_compatible (needs url)
   name: gemma4:e4b
   temperature: 0
   seed: 42
-  num_ctx: 8192  # how much text fits into the model
-  num_predict: 1024  # maximum answer length
-  think: false
+  max_tokens: 1024  # maximum answer length
+  options:  # only for this platform
+    num_ctx: 8192  # how much text fits into the model
+    think: false
 
 # Grades the answers, should be a different model
 judge_model:
+  platform: ollama
   name: qwen3.5:latest
   temperature: 0
   seed: 42
-  num_ctx: 8192
-  num_predict: 512
-  think: false
+  max_tokens: 512
+  options:
+    num_ctx: 8192
+    think: false
 
 run:
-  engine: python  # who asks the models: python or promptfoo
+  engine: python  # who sends the prompts: python or promptfoo
   repeats: 1  # how often every question is answered
   limit:  # only the first N questions, empty = all
   results_folder: results
@@ -40,3 +44,12 @@ gate:
   max_drop_per_grader: 0.05  # tolerance per must-pass grader, one case is always allowed
   max_ungraded: 2  # missing verdicts, e.g. invalid judge replies
   critical_must_pass: false  # true: every critical case must pass, even if it failed before
+
+# Shown by: python -m prompt_eval metrics. Put "#" in front of one to hide it.
+metrics:
+  - pass_rate  # answers that passed all must-pass checks
+  - quality_rate  # passed quality checks, e.g. tone
+  - average_score  # marks from 1 to 10
+  - median_seconds
+  - average_words
+  - average_tokens  # prompt and answer

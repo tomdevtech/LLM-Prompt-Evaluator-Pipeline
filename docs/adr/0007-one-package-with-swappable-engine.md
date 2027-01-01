@@ -1,6 +1,6 @@
 # 0007: One package with a swappable engine
 
-Status: accepted
+Status: accepted, the interface `Model` is replaced by [0008](0008-separate-platform-and-engine.md)
 Date: 2026-12-29
 
 ## Context

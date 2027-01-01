@@ -3,72 +3,12 @@
 import json
 from pathlib import Path
 
-from jinja2 import Environment, meta
+import yaml
 
 from prompt_eval.answering.answerer import Answer
-from prompt_eval.grading.grade import Grade, Grader
+from prompt_eval.grading.grade import Grade, Grader, GraderContext, judge_graders
+from prompt_eval.grading.judge_prompt import JudgePrompt
 from prompt_eval.models.base import Reply, Request
-
-
-class JudgePrompt:
-    """One prompt file of the judge.
-
-    These gaps are always filled: `message` (the question of the case), `answer`, `expected`
-    and `question` (what the judge has to decide). All others come from the config.
-    """
-
-    BUILT_IN = frozenset({"message", "answer", "expected", "question"})
-
-    def __init__(
-        self,
-        file: Path | str,
-        texts: dict[str, str],
-        case_variables: set[str],
-        extra: frozenset | set = frozenset(),
-    ):
-        """Load the template.
-
-        Args:
-            file: The prompt file.
-            texts: Fixed texts per gap, e.g. the shop rules.
-            case_variables: Gaps filled by the context of a case, e.g. `today`.
-            extra: Gaps that get their value directly in `build`.
-
-        Raises:
-            ValueError: If the prompt has a gap that nobody fills.
-        """
-        source = Path(file).read_text(encoding="utf-8")
-        environment = Environment()  # noqa: S701 - prompts are plain text, not HTML
-        gaps = meta.find_undeclared_variables(environment.parse(source))
-        if unknown := gaps - self.BUILT_IN - set(texts) - case_variables - extra:
-            raise ValueError(f"{file}: nothing in the config fills the gaps {sorted(unknown)}")
-        self.template = environment.from_string(source)
-        self.texts = texts
-        self.case_variables = case_variables
-
-    def build(self, answer: Answer, question: str = "", **extra: str) -> str:
-        """Fill all gaps for one answer.
-
-        Args:
-            answer: The answer to grade.
-            question: What the judge has to decide.
-            **extra: Values for the gaps named in `extra` of the constructor.
-
-        Returns:
-            The finished prompt.
-        """
-        case = answer.case
-        return self.template.render(
-            {
-                **self.texts,
-                **{name: case.context.get(name, "not given") for name in self.case_variables},
-                "message": case.question,
-                "answer": answer.text,
-                "expected": "\n".join(f"- {text}" for text in case.expected) or "none given",
-                "question": question,
-                **extra,
-            }
-        )
 
 
 class JudgeGrader(Grader):
@@ -100,6 +40,24 @@ class JudgeGrader(Grader):
         return Request(answer.case.id, self.prompt.build(answer, question), schema)
 
     @staticmethod
+    def shared(context: GraderContext, name: str) -> str:
+        """Read a setting that several judge graders share.
+
+        Args:
+            context: Loaded texts and shared settings.
+            name: Name of the setting, e.g. `prompt`.
+
+        Returns:
+            Its value.
+
+        Raises:
+            ValueError: If it is missing.
+        """
+        if not context.shared.get(name):
+            raise ValueError(f"needs '{name}' in grading.judge")
+        return context.shared[name]
+
+    @staticmethod
     def read(reply: Reply) -> dict:
         """Read the verdict. If the judge failed, `passed` is None, so a long run continues.
 
@@ -117,6 +75,7 @@ class JudgeGrader(Grader):
             return {"passed": None, "reason": f"judge failed: {error}"}
 
 
+@judge_graders.register("criteria")
 class CriterionJudge(JudgeGrader):
     """Asks one yes/no question from the rubric."""
 
@@ -135,6 +94,46 @@ class CriterionJudge(JudgeGrader):
         self.question = question
         self.must_pass = must_pass
         self.extra_fields = extra_fields
+
+    @classmethod
+    def create(cls, settings: dict, context: GraderContext) -> list[Grader]:
+        """Create one grader per chosen question of the rubric.
+
+        Args:
+            settings: Ids from the rubric, each with an optional `prompt` and `extra_fields`.
+            context: Loaded texts and shared settings.
+
+        Returns:
+            One grader per id.
+
+        Raises:
+            ValueError: If an id is not in the rubric or a setting is unknown.
+        """
+        if not settings:
+            return []
+        rubric = cls._load_rubric(cls.shared(context, "rubric"))
+        default = cls.shared(context, "prompt")
+        if unknown := set(settings) - set(rubric):
+            raise ValueError(f"unknown {sorted(unknown)}, the rubric has {sorted(rubric)}")
+        graders = []
+        for name, values in settings.items():
+            values = values or {}
+            if unknown := set(values) - {"prompt", "extra_fields"}:
+                raise ValueError(f"{name}: unknown {sorted(unknown)}, allowed are ['extra_fields', 'prompt']")
+            question, must_pass = rubric[name]
+            prompt = JudgePrompt.create(values.get("prompt", default), context)
+            graders.append(cls(prompt, name, question, must_pass, values.get("extra_fields", [])))
+        return graders
+
+    @staticmethod
+    def _load_rubric(file: str) -> dict[str, tuple[str, bool]]:
+        """Return question and must_pass per criterion."""
+        rubric = yaml.safe_load(Path(file).read_text(encoding="utf-8"))
+        return {
+            item["id"]: (item["question"].strip(), group == "must_pass")
+            for group in ("must_pass", "quality")
+            for item in rubric.get(group) or []
+        }
 
     def requests(self, answer: Answer) -> list[Request]:
         """Ask the question once.
@@ -165,10 +164,22 @@ class CriterionJudge(JudgeGrader):
         return [self.verdict(answer, reply["passed"], reason)]
 
 
+@judge_graders.register("expectations")
 class ExpectationJudge(JudgeGrader):
     """Checks the expectations of the case. Does nothing if there are none."""
 
-    name = "expected"
+    @classmethod
+    def create(cls, settings: dict, context: GraderContext) -> list[Grader]:
+        """Create the grader with the shared judge prompt.
+
+        Args:
+            settings: Always empty.
+            context: Loaded texts and shared settings.
+
+        Returns:
+            Exactly one grader.
+        """
+        return [cls(JudgePrompt.create(cls.shared(context, "prompt"), context), **settings)]
 
     def requests(self, answer: Answer) -> list[Request]:
         """Ask one question per expectation.
@@ -201,10 +212,10 @@ class ExpectationJudge(JudgeGrader):
         ]
 
 
+@judge_graders.register("score")
 class ScoreJudge(JudgeGrader):
     """Gives an overall mark from 1 to 10. Only for information, see ADR 0006."""
 
-    name = "score"
     must_pass = False
 
     def __init__(self, prompt: JudgePrompt, min_score: int):
@@ -216,6 +227,24 @@ class ScoreJudge(JudgeGrader):
         """
         super().__init__(prompt)
         self.min_score = min_score
+
+    @classmethod
+    def create(cls, settings: dict, context: GraderContext) -> list[Grader]:
+        """Create the grader with its own prompt.
+
+        Args:
+            settings: `prompt` and `min_score`.
+            context: Loaded texts and shared settings.
+
+        Returns:
+            Exactly one grader.
+
+        Raises:
+            ValueError: If a setting is missing or unknown.
+        """
+        if set(settings) != {"prompt", "min_score"}:
+            raise ValueError("needs exactly 'prompt' and 'min_score'")
+        return [cls(JudgePrompt.create(settings["prompt"], context), settings["min_score"])]
 
     def requests(self, answer: Answer) -> list[Request]:
         """Ask for the mark.

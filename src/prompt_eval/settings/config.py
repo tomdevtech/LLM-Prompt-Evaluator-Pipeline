@@ -5,6 +5,7 @@ from pathlib import Path
 
 import yaml
 
+from prompt_eval.models.base import ModelSettings, engines
 from prompt_eval.settings.central import CentralConfig
 
 
@@ -18,18 +19,19 @@ class EvalConfig:
         name: Name of the use case.
         datasets: One entry per file with `file` and `fields`, see `DatasetLoader`.
         prompt: The prompt version to evaluate.
-        model: `name` of the model, everything else is passed to it as an option.
+        model: The model that writes the answers, see `ModelSettings`.
         context_files: Fixed texts for the prompt, e.g. the shop rules.
         question_variable: Name of the gap in the prompt that gets the question.
         grading: Which graders are active, see `Grading`.
         repeats: How often every case is answered, to find unstable cases.
         limit: Only use the first N cases, None for all.
-        engine: Who asks the models, `python` or `promptfoo`.
+        engine: Who sends the prompts, e.g. `python` or `promptfoo`.
         results_folder: Where the runs are saved.
         hints: What to try if a grader fails, shown in the report.
         baseline: File with the reference scores.
         gate: Rules for accepting a new prompt version, see `GateRules`.
         regressions: `file` for collected failures and an optional `note`.
+        metrics: Which numbers the overview of all versions shows, see `Metric`.
     """
 
     name: str
@@ -47,16 +49,12 @@ class EvalConfig:
     baseline: Path | None = None
     gate: dict = field(default_factory=dict)
     regressions: dict = field(default_factory=dict)
+    metrics: list[str] = field(default_factory=lambda: ["pass_rate"])
 
     @property
     def case_variables(self) -> set[str]:
         """Names of the values that come from the cases, e.g. `today`."""
         return {column for dataset in self.datasets for column in dataset["fields"].get("context", [])}
-
-    @property
-    def promptfoo_folder(self) -> Path:
-        """Where promptfoo puts its files."""
-        return self.results_folder / "promptfoo"
 
     @classmethod
     def load(cls, file: Path | str | None = None) -> "EvalConfig":
@@ -96,13 +94,11 @@ class EvalConfig:
             raise ValueError(f"{file}: missing settings {sorted(missing)}")
         if unknown := set(data) - allowed:
             raise ValueError(f"{file}: unknown settings {sorted(unknown)}, allowed are {sorted(allowed)}")
-        if "name" not in data["model"]:
-            raise ValueError(f"{file}: 'name' is missing in 'model'")
+        ModelSettings.from_config(data["model"])
         repeats = data.get("repeats", 1)
         if not isinstance(repeats, int) or repeats < 1:
             raise ValueError(f"{file}: 'repeats' must be a whole number from 1")
-        if data.get("engine", "python") not in ("python", "promptfoo"):
-            raise ValueError(f"{file}: 'engine' must be python or promptfoo")
+        engines.get(data.get("engine", "python"))
         for dataset in data["datasets"]:
             if set(dataset) != {"file", "fields"}:
                 raise ValueError(f"{file}: every dataset needs exactly 'file' and 'fields'")

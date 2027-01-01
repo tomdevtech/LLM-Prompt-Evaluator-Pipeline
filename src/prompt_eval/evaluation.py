@@ -54,6 +54,18 @@ def grade_run(config_file: Path | str | None = None, folder: Path | str | None =
     return _grade(RunResult.load(folder), Grading.from_config(config), config, folder)
 
 
+def all_runs(config: EvalConfig) -> list[Path]:
+    """Find all saved runs of the use case.
+
+    Args:
+        config: The settings of the use case.
+
+    Returns:
+        The folders of the runs, the newest last.
+    """
+    return sorted(file.parent for file in (config.results_folder / config.name).glob("*/answers.json"))
+
+
 def latest_runs(config: EvalConfig, count: int = 1) -> list[Path]:
     """Find the latest runs of the use case.
 
@@ -67,7 +79,7 @@ def latest_runs(config: EvalConfig, count: int = 1) -> list[Path]:
     Raises:
         ValueError: If there are not enough saved runs.
     """
-    folders = sorted(file.parent for file in (config.results_folder / config.name).glob("*/answers.json"))
+    folders = all_runs(config)
     if len(folders) < count:
         raise ValueError(f"{config.name}: found {len(folders)} saved runs, needed {count}")
     return folders[-count:]
@@ -76,8 +88,19 @@ def latest_runs(config: EvalConfig, count: int = 1) -> list[Path]:
 def _grade(result: RunResult, grading: Grading, config: EvalConfig, folder: Path) -> RunResult:
     """Grade all answers, then save grades and report."""
     result = replace(result, grades=grading.run(result.answers), grading=config.grading)
+    save_graded(result, config, folder)
+    print("Report:", folder / "report.md")
+    return result
+
+
+def save_graded(result: RunResult, config: EvalConfig, folder: Path) -> None:
+    """Write the grades and the report.
+
+    Args:
+        result: The run with its grades.
+        config: The settings of the use case.
+        folder: The folder of the run.
+    """
     result.save(folder)
     report = Report(result, config.hints)
     (folder / "report.md").write_text(report.build(), encoding="utf-8")
-    print("Report:", folder / "report.md")
-    return result

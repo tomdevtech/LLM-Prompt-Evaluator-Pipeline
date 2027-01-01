@@ -36,6 +36,12 @@ class RunResult:
         """Folder of this run inside `results`."""
         return f"{self.name}/{self.created}_{self.prompt_version}"
 
+    @property
+    def failed(self) -> set[tuple[str, int]]:
+        """Case id and repeat of all answers that failed a must-pass check or were never created."""
+        failed = {(grade.case_id, grade.repeat) for grade in self.grades if grade.must_pass and grade.passed is False}
+        return failed | {(answer.case.id, answer.repeat) for answer in self.answers if answer.error}
+
     def save(self, folder: Path) -> None:
         """Write `answers.json` and, once there are grades, `grades.json`.
 

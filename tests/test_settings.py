@@ -27,12 +27,36 @@ def test_usecase_wins_value_by_value(shop):
     assert config.gate == {"min_pass_rate": 0.5, "critical": ["price*"]}
 
 
+def test_model_options_are_combined(shop):
+    shop.central["model"]["options"] = {"num_ctx": 1, "think": False}
+    shop.usecase["model"] = {"options": {"num_ctx": 2}}
+    shop.write()
+    assert EvalConfig.load().model["options"] == {"num_ctx": 2, "think": False}
+
+
+def test_another_platform_gets_no_settings_of_the_old_one(shop):
+    shop.central["model"]["options"] = {"num_ctx": 1}
+    shop.usecase["model"] = {"platform": "openai_compatible", "name": "m"}
+    shop.write()
+    assert EvalConfig.load().model == {"platform": "openai_compatible", "name": "m"}
+
+
+def test_false_switches_a_grader_off(shop):
+    shop.usecase["grading"]["code"] = {"max_length": False, "expected_prices": None}
+    shop.usecase["grading"]["judge"] |= {"expectations": False, "score": False}
+    shop.write()
+    names = [grader.name for grader in Grading.from_config(EvalConfig.load()).graders]
+    assert names == ["expected_prices", "polite", "labels"]
+
+
 @pytest.mark.parametrize(
     ("changes", "message"),
     [
         ({"promt": "v1.txt"}, "unknown settings"),
         ({"repeats": 0}, "repeats"),
-        ({"engine": "other"}, "engine"),
+        ({"engine": "other"}, "unknown engine 'other'"),
+        ({"model": {"platform": "other", "name": "m"}}, "unknown platform 'other'"),
+        ({"model": {"num_ctx": 8192}}, "belong in 'options'"),
         ({"datasets": [{"file": "cases.json"}]}, "exactly 'file' and 'fields'"),
     ],
 )
@@ -65,6 +89,9 @@ def test_typo_in_central_config_is_refused(shop, section):
         ("code", {"max_length": {"words": 5}}, "max_length"),
         ("code", {"known_numbers": {"sources": ["other"]}}, "not in context_files"),
         ("judge", {"criteria": {"unknown": None}}, "unknown"),
+        ("judge", {"contxt": {}}, "contxt"),
+        ("judge", {"prompt": None}, "needs 'prompt'"),
+        ("judge", {"score": {}}, "needs exactly"),
         ("judge", {"context": {"shop_rules": "other"}}, "not in context_files"),
         ("judge", {"context": {}}, "shop_rules"),
     ],

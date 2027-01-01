@@ -32,7 +32,7 @@ class Report:
     @property
     def has_must_failures(self) -> bool:
         """Whether something has to be fixed: a must-pass check or a model call failed."""
-        return bool(self.errors) or any(grade.must_pass and grade.passed is False for grade in self.result.grades)
+        return bool(self.result.failed)
 
     def build(self) -> str:
         """Put all sections together.
@@ -53,8 +53,6 @@ class Report:
     def _summary(self) -> str:
         """Title, key numbers and the note about the judge."""
         result = self.result
-        failed = {(g.case_id, g.repeat) for g in result.grades if g.must_pass and g.passed is False}
-        failed |= {(answer.case.id, answer.repeat) for answer in self.errors}
         total = len(self.answers)
         lines = [
             f"# Report: {result.name}, prompt {result.prompt_version}",
@@ -63,7 +61,7 @@ class Report:
             "",
         ]
         if result.grades:
-            lines.append(f"**{total - len(failed)} of {total} answers passed all must-pass checks.**")
+            lines.append(f"**{total - len(result.failed)} of {total} answers passed all must-pass checks.**")
         else:
             lines.append(f"**{total} answers, nothing was graded.**")
         if any(grade.method == "judge" for grade in result.grades):
@@ -133,7 +131,7 @@ class Report:
         return list(first.values())[: self.EXAMPLES]
 
     def _methods(self, name: str) -> str:
-        """`code`, `judge` or both."""
+        """All methods of a check, e.g. `code`."""
         return ", ".join(sorted({grade.method for grade in self.groups[name]}))
 
     @staticmethod

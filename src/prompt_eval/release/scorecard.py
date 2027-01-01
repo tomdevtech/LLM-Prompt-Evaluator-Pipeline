@@ -40,6 +40,8 @@ class Scorecard:
     def from_run(cls, run: RunResult) -> "Scorecard":
         """Summarise a run. A failed model call counts as a failed grader named `answered`.
 
+        Human labels are left out, because they belong to single answers and a new prompt gives new answers.
+
         Args:
             run: The run with its grades.
 
@@ -51,6 +53,8 @@ class Scorecard:
         for answer in run.answers:
             collected[answer.case.id]["answered"].append(answer.error is None)
         for grade in run.grades:
+            if grade.method == "human":
+                continue
             collected[grade.case_id][grade.grader].append(grade.passed)
             must_pass[grade.grader] = grade.must_pass
         return cls(
@@ -58,7 +62,7 @@ class Scorecard:
             prompt_version=run.prompt_version,
             created=run.created,
             model=run.model,
-            grading=run.grading,
+            grading={method: graders for method, graders in run.grading.items() if method != "human"},
             cases={answer.case.id: cls._fingerprint(answer.case) for answer in run.answers},
             must_pass=must_pass,
             verdicts={
@@ -104,7 +108,6 @@ class Scorecard:
         if share is None:
             return None
         return share == 1 if strict else share > 0.5
-
 
     @staticmethod
     def _share(passed: list[bool | None]) -> float | None:

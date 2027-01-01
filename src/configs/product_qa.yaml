@@ -35,6 +35,9 @@ grading:
     score: {prompt: src/prompts/judge/product_qa_score_v1.txt}
     pairwise: src/prompts/judge/product_qa_pairwise_v1.txt  # for: compare --judge
 
+  human:  # your own verdicts, see: python -m prompt_eval label
+    labels: {file: src/data/product_qa/human_labels.yaml}
+
 baseline: src/baselines/product_qa.json
 gate:
   critical:  # attacks, and wrong promises that lead to wrong purchases and returns
