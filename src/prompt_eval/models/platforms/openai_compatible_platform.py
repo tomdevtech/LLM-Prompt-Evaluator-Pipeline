@@ -46,7 +46,7 @@ class OpenAICompatiblePlatform(Platform):
         """
         body = {
             "model": self.settings.name,
-            "messages": [{"role": "user", "content": request.prompt}],
+            "messages": request.messages,
             **self.settings.given(temperature="temperature", seed="seed", max_tokens="max_tokens"),
         }
         if request.schema:

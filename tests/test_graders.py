@@ -14,7 +14,7 @@ from prompt_eval.grading.graders.code_graders import (
     MaxSeconds,
     find_numbers,
 )
-from prompt_eval.grading.graders.judge_graders import CriterionJudge, ExpectationJudge, ScoreJudge
+from prompt_eval.grading.graders.judge_graders import CriterionJudge, ExpectationJudge, ScoreJudge, is_quoted
 from prompt_eval.grading.grading import Grading
 from prompt_eval.grading.judge_prompt import JudgePrompt
 from prompt_eval.models.base import Reply
@@ -80,6 +80,33 @@ def test_criterion_shows_its_extra_fields(prompt):
     reply = {"reason": "x", "message_language": "German", "reply_language": "English", "passed": False}
     [grade] = grader.grade(make_answer(), [Reply(json.dumps(reply), 1)])
     assert grade.reason == "German -> English"
+
+
+@pytest.mark.parametrize(
+    ("quote", "expected"),
+    [
+        ("costs 3.99", True),
+        ("**It COSTS** '3.99'", True),  # case and formatting do not matter
+        ("It costs ... by Friday", True),
+        ("", True),  # no such sentence
+        ("It is free", False),
+        ("It costs 3.99 ... It is free", False),
+        ("It cost", False),  # only whole words
+    ],
+)
+def test_is_quoted(quote, expected):
+    assert is_quoted(quote, "It costs 3.99 and arrives by Friday.") is expected
+
+
+@pytest.mark.parametrize(("quote", "passed"), [("Hello", True), ("It is free", None)])
+def test_verdict_with_invented_quote_does_not_count(prompt, quote, passed):
+    answer = make_answer("Hello there", expected=["greets"])
+    for grader in (CriterionJudge(prompt, "polite", "?", True, [], True), ExpectationJudge(prompt, True)):
+        [request] = grader.requests(answer)
+        assert list(request.schema["properties"]) == ["quote", "reason", "passed"]
+        [grade] = grader.grade(answer, [Reply(json.dumps({"quote": quote, "reason": "because", "passed": True}), 1)])
+        assert grade.passed is passed
+        assert quote in grade.reason
 
 
 def test_every_expectation_gets_its_own_grade(prompt):

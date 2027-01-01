@@ -4,6 +4,7 @@ import sys
 
 import pytest
 
+from prompt_eval.answering.guard import guards
 from prompt_eval.grading.grade import METHODS
 from prompt_eval.metrics.base import metrics
 from prompt_eval.models.base import engines, platforms
@@ -13,6 +14,7 @@ from prompt_eval.registry import Registry
 def test_everything_is_found():
     assert platforms.names == ["ollama", "openai_compatible"]
     assert engines.names == ["promptfoo", "python"]
+    assert guards.names == ["prompt_leak"]
     assert METHODS["judge"].names == ["criteria", "expectations", "score"]
     assert METHODS["human"].names == ["labels"]
     assert {"max_length", "known_numbers"} <= set(METHODS["code"].names)

@@ -21,6 +21,7 @@ class RunResult:
         answers: All answers, including failed calls.
         grades: All grades, empty as long as nothing was graded.
         grading: Settings of the graders, so that only comparable runs are compared.
+        guard: Settings of the guard, for the same reason. Empty if there was none.
     """
 
     name: str
@@ -30,6 +31,7 @@ class RunResult:
     answers: list[Answer]
     grades: list[Grade] = field(default_factory=list)
     grading: dict = field(default_factory=dict)
+    guard: dict = field(default_factory=dict)
 
     @property
     def folder_name(self) -> str:

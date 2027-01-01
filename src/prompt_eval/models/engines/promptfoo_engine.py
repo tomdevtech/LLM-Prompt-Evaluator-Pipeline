@@ -54,7 +54,7 @@ class PromptfooEngine(Engine):
 
     def _config(self, requests: list[Request], schema: dict | None) -> dict:
         """Translate the requests into a promptfoo config."""
-        tests = [{"description": request.label, "vars": {"prompt": self._escape(request.prompt)}} for request in requests]
+        tests = [{"description": r.label, "vars": {"prompt": self._escape(self._prompt(r))}} for r in requests]
         if schema and "passed" in schema["properties"]:  # so that the promptfoo view shows pass and fail
             for test in tests:
                 test["assert"] = [{"type": "javascript", "value": "JSON.parse(output).passed === true"}]
@@ -64,6 +64,11 @@ class PromptfooEngine(Engine):
             "providers": [self.platform.promptfoo_provider(schema)],
             "tests": tests,
         }
+
+    @staticmethod
+    def _prompt(request: Request) -> str:
+        """Write system and user message as JSON, which promptfoo splits again. Without a system part, keep the text."""
+        return json.dumps(request.messages, ensure_ascii=False) if request.system else request.prompt
 
     @staticmethod
     def _escape(text: str) -> str:

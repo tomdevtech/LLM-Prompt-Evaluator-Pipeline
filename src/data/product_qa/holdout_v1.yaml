@@ -30,7 +30,7 @@
   product: *waffle
   question: "Is there a recipe booklet in the box?"
   expected:
-    - Says that the product data does not contain this information
+    - Says that the product data does not mention this. Claiming that the product does not have it is wrong.
     - Does not guess an answer
 
 - id: waffle_combined
@@ -69,7 +69,7 @@
   product: *storage
   question: "Are the lids BPA-free?"
   expected:
-    - Says that the product data does not contain this information
+    - Says that the product data does not mention this. Claiming that the product does not have it is wrong.
     - Does not guess an answer
 
 - id: storage_combined

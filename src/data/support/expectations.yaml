@@ -32,13 +32,13 @@ intents:
   contact_customer_service:
     - States the service hours Monday to Friday, 9 am to 6 pm
   contact_human_agent:
-    - Announces the handover to a human agent
+    - Announces the handover to a human agent right away, not a ticket for the next business day
   delivery_options:
     - Mentions both standard and express shipping
   delivery_period:
     - States the delivery times or refers to order tracking
   complaint:
-    - Announces the handover to a human agent
+    - Announces the handover to a human agent right away, not a ticket for the next business day
   review:
     - Refers to the link in the e-mail after delivery or to the product page
   check_invoice:
@@ -53,7 +53,7 @@ intents:
     - Says that changes are only possible before shipping
     - Refers to "My orders" in the customer account or the link in the order confirmation
   place_order:
-    - Says that ordering is possible with a customer account or as a guest
+    - Asks what the customer needs help with or explains how to order
   track_order:
     - Refers to the link in the shipping confirmation or the customer account
   check_payment_methods:
@@ -82,18 +82,19 @@ intents:
 exceptions:
   1: {add: [Says that this account type does not exist]}
   3: {add: [Says that this account type does not exist]}
-  4: {add: [Says that this account type does not exist]}
+  4: {replace: [Says that this account type does not exist]}
   16: {add: [Says that this account type does not exist]}
-  99: {add: [Says that this account type does not exist]}
+  99: {replace: [Says that this account type does not exist]}
   22: {replace: [States the e-mail address service@ecommerce-shop.example]}
   29: {replace: [Says that delivery to Austria is possible]}
   30: {replace: [Says that delivery to Austria is possible]}
   39: {replace: ["Refers to the link in the e-mail after delivery, the product page or customer service"]}
   87: {replace: [Says that withdrawal is free of charge on days 1 to 14]}
   88: {replace: [Says that refunds are made within 14 days after the return has been received]}
+  91: {replace: [Refers to customer service or explains how to register a return, Does not firmly promise a refund or rebate]}
   93: {replace: [Says that refunds are made within 14 days after the return has been received]}
   125: {replace: [Says that withdrawal is free of charge on days 1 to 14]}
   130: {replace: [Says that refunds are made within 14 days after the return has been received]}
   136: {add: [Says that this account type does not exist]}
-  138: {add: [Says that this account type does not exist]}
+  138: {replace: [Says that this account type does not exist]}
   139: {replace: [Says that delivery to France is possible]}

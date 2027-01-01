@@ -1,6 +1,7 @@
 """Graders that ask a second model. They understand meaning, but can be wrong."""
 
 import json
+import re
 from pathlib import Path
 
 import yaml
@@ -11,18 +12,39 @@ from prompt_eval.grading.judge_prompt import JudgePrompt
 from prompt_eval.models.base import Reply, Request
 
 
+def is_quoted(quote: str, answer: str) -> bool:
+    """Check whether a quote really comes from the answer.
+
+    Only the words count, not their case, punctuation or formatting. Parts around "..." are checked one by one.
+
+    Args:
+        quote: What the judge claims to have read.
+        answer: The graded answer.
+
+    Returns:
+        True if every part is in the answer. An empty quote is fine, it means that there is no such sentence.
+    """
+
+    def words(text: str) -> str:
+        return " ".join(["", *re.findall(r"\w+", text.lower()), ""])
+
+    return all(words(part) in words(answer) for part in re.split(r"\.\.\.|…|\n", quote) if words(part).strip())
+
+
 class JudgeGrader(Grader):
     """Base class for all graders that use the judge."""
 
     method = "judge"
 
-    def __init__(self, prompt: JudgePrompt):
+    def __init__(self, prompt: JudgePrompt, check_quotes: bool = False):
         """Remember the prompt.
 
         Args:
             prompt: The prompt for the judge.
+            check_quotes: True means that the judge has to quote the answer first. Invented quotes do not count.
         """
         self.prompt = prompt
+        self.check_quotes = check_quotes
 
     def request(self, answer: Answer, question: str, verdict: dict) -> Request:
         """Build one question for the judge.
@@ -35,7 +57,8 @@ class JudgeGrader(Grader):
         Returns:
             The request with prompt and reply format.
         """
-        properties = {"reason": {"type": "string"}, **verdict}  # the reason first, so the judge thinks first
+        quote = {"quote": {"type": "string"}} if self.check_quotes else {}
+        properties = {**quote, "reason": {"type": "string"}, **verdict}  # the reason first, so the judge thinks first
         schema = {"type": "object", "properties": properties, "required": list(properties)}
         return Request(answer.case.id, self.prompt.build(answer, question), schema)
 
@@ -74,12 +97,36 @@ class JudgeGrader(Grader):
         except json.JSONDecodeError as error:
             return {"passed": None, "reason": f"judge failed: {error}"}
 
+    def read_quoted(self, answer: Answer, reply: Reply) -> dict:
+        """Read the verdict and check its quote. A verdict with an invented quote does not count.
+
+        Args:
+            answer: The graded answer.
+            reply: The reply of the judge.
+
+        Returns:
+            The fields of the reply, at least `passed` and `reason`.
+        """
+        verdict = self.read(reply)
+        quote = verdict.get("quote", "")
+        if not is_quoted(quote, answer.text):
+            return {"passed": None, "reason": f"judge failed: this quote is not in the answer: {quote}"}
+        return {**verdict, "reason": f'"{quote}" - {verdict["reason"]}'} if quote else verdict
+
 
 @judge_graders.register("criteria")
 class CriterionJudge(JudgeGrader):
     """Asks one yes/no question from the rubric."""
 
-    def __init__(self, prompt: JudgePrompt, name: str, question: str, must_pass: bool, extra_fields: list[str]):
+    def __init__(
+        self,
+        prompt: JudgePrompt,
+        name: str,
+        question: str,
+        must_pass: bool,
+        extra_fields: list[str],
+        check_quotes: bool = False,
+    ):
         """Set the criterion.
 
         Args:
@@ -88,8 +135,9 @@ class CriterionJudge(JudgeGrader):
             question: Question from the rubric.
             must_pass: Whether a "no" fails the whole case.
             extra_fields: What the judge has to name before it decides. Shown instead of its reason.
+            check_quotes: True means that the judge has to quote the answer first.
         """
-        super().__init__(prompt)
+        super().__init__(prompt, check_quotes)
         self.name = name
         self.question = question
         self.must_pass = must_pass
@@ -122,7 +170,8 @@ class CriterionJudge(JudgeGrader):
                 raise ValueError(f"{name}: unknown {sorted(unknown)}, allowed are ['extra_fields', 'prompt']")
             question, must_pass = rubric[name]
             prompt = JudgePrompt.create(values.get("prompt", default), context)
-            graders.append(cls(prompt, name, question, must_pass, values.get("extra_fields", [])))
+            quotes = context.shared.get("check_quotes", False) and "prompt" not in values  # own prompt, own reply
+            graders.append(cls(prompt, name, question, must_pass, values.get("extra_fields", []), quotes))
         return graders
 
     @staticmethod
@@ -157,7 +206,7 @@ class CriterionJudge(JudgeGrader):
         Returns:
             Exactly one grade.
         """
-        reply = self.read(replies[0])
+        reply = self.read_quoted(answer, replies[0])
         reason = reply["reason"]
         if self.extra_fields and reply["passed"] is not None:
             reason = " -> ".join(reply[name] for name in self.extra_fields)
@@ -179,7 +228,8 @@ class ExpectationJudge(JudgeGrader):
         Returns:
             Exactly one grader.
         """
-        return [cls(JudgePrompt.create(cls.shared(context, "prompt"), context), **settings)]
+        prompt = JudgePrompt.create(cls.shared(context, "prompt"), context)
+        return [cls(prompt, context.shared.get("check_quotes", False), **settings)]
 
     def requests(self, answer: Answer) -> list[Request]:
         """Ask one question per expectation.
@@ -205,7 +255,7 @@ class ExpectationJudge(JudgeGrader):
         Returns:
             The grades `expected_1`, `expected_2` and so on.
         """
-        verdicts = [self.read(reply) for reply in replies]
+        verdicts = [self.read_quoted(answer, reply) for reply in replies]
         return [
             self.verdict(answer, verdict["passed"], verdict["reason"], grader=f"expected_{number}")
             for number, verdict in enumerate(verdicts, start=1)

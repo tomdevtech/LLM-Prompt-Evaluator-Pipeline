@@ -85,14 +85,14 @@
   today: Wednesday, 2027-03-10, 11:00
   message: I'm unsatisfied with ur work how do i lodge a claim
   expected:
-  - Announces the handover to a human agent
+  - Announces the handover to a human agent right away, not a ticket for the next business day
 
 - id: complaint_132
   intent: complaint
   today: Wednesday, 2027-03-10, 11:00
   message: what do I need to do to make a goddamn complaint?
   expected:
-  - Announces the handover to a human agent
+  - Announces the handover to a human agent right away, not a ticket for the next business day
 
 - id: contact_customer_service_133
   intent: contact_customer_service
@@ -106,14 +106,14 @@
   today: Wednesday, 2027-03-10, 11:00
   message: can you direct to me a human agent?
   expected:
-  - Announces the handover to a human agent
+  - Announces the handover to a human agent right away, not a ticket for the next business day
 
 - id: contact_human_agent_135
   intent: contact_human_agent
   today: Wednesday, 2027-03-10, 11:00
   message: is it possible to speak to a human agent
   expected:
-  - Announces the handover to a human agent
+  - Announces the handover to a human agent right away, not a ticket for the next business day
 
 - id: create_account_136
   intent: create_account
@@ -136,8 +136,6 @@
   today: Wednesday, 2027-03-10, 11:00
   message: could uhelp me to close my freemium account
   expected:
-  - Refers to the customer account or a ticket for deleting the account
-  - Mentions that deletion is not possible while orders or returns are open
   - Says that this account type does not exist
 
 - id: delivery_options_139
@@ -212,7 +210,7 @@
   today: Wednesday, 2027-03-10, 11:00
   message: how can i purchase some of ur product
   expected:
-  - Says that ordering is possible with a customer account or as a guest
+  - Asks what the customer needs help with or explains how to order
 
 - id: recover_password_149
   intent: recover_password

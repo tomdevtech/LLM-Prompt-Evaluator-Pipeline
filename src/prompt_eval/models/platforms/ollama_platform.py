@@ -31,7 +31,7 @@ class OllamaPlatform(Platform):
         """
         response = self.client.chat(
             model=self.settings.name,
-            messages=[{"role": "user", "content": request.prompt}],
+            messages=request.messages,
             options=self.options,
             format=request.schema,
             think=self.think,

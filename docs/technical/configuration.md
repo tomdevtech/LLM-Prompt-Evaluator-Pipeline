@@ -64,6 +64,7 @@ Even with temperature 0 and a fixed seed, the same prompt can lead to different 
 | `prompt` | yes | The prompt version. The file name without extension becomes the version name |
 | `question_variable` | no | Name of the gap that gets the question. Default `question` |
 | `context_files` | no | Fixed texts for the prompt: name of the gap and file |
+| `guard` | no | Stops an answer before the customer sees it, see below. Without it, nothing is stopped |
 | `grading` | no | Active graders, see below. Without it, nothing is graded |
 | `hints` | no | Text shown under "Try" in the report if a grader fails. Use `expected` for all expectations |
 | `baseline` | for `gate` and `baseline` | File with the reference verdicts |
@@ -81,6 +82,18 @@ To override something from `config.yaml`:
 | `limits.max_seconds` | `grading.code.max_seconds.seconds` |
 | `limits.min_score` | `grading.judge.score.min_score` |
 | `metrics` | `metrics` at the top level |
+
+### `guard`
+
+| Setting | Effect |
+|---|---|
+| `type` | Which guard, e.g. `prompt_leak`. Required |
+| `reply` | What the customer gets instead. Required |
+| `min_words` | Only `prompt_leak`: so many words in a row must be the same as in the prompt. Default 10 |
+
+`prompt_leak` blocks answers that repeat the prompt word for word. Filled gaps (e.g. the shop rules) and everything between `<examples>` and `</examples>` do not count, because the bot may use these texts. It does not find translated or reworded instructions. The prompt and the system message have to prevent those.
+
+The checks grade the fixed reply, because that is what the customer sees. The report lists every blocked answer with its original text, so a weak prompt stays visible. Runs with different guard settings are not comparable.
 
 ### `grading.code`
 
@@ -100,6 +113,7 @@ Only the graders that are listed run. A name without settings is enough if it ne
 |---|---|
 | `prompt` | Prompt for criteria and expectations. Required if one of them is active |
 | `context` | Fixed texts for the judge prompts: gap and name from `context_files` |
+| `check_quotes` | `true`: the judge has to quote the answer. A verdict with an invented quote does not count |
 | `rubric` | File with the questions. Required for `criteria` |
 | `criteria` | Ids from the rubric that are checked |
 | `criteria.<id>.prompt` | Another prompt for this criterion |
@@ -138,5 +152,25 @@ Prompts are [Jinja](https://jinja.palletsprojects.com) templates. The program st
 | Answer prompt | `question_variable`, names of `context_files`, columns from `context` of the dataset |
 | Judge prompt | `message` (the question of the case), `answer`, `expected`, `question` (what the judge decides), names from `grading.judge.context`, columns from `context` |
 | Pairwise prompt | The same, plus `answer_1` and `answer_2` |
+
+### System and user message
+
+A line `=== USER ===` splits an answer prompt. Everything above is sent as system message, everything below as user message:
+
+```
+You are the customer service assistant of ...
+
+=== USER ===
+<customer_message>
+{{ message }}
+</customer_message>
+```
+
+- The gap for the question must be below the line.
+- The split happens before the gaps are filled, so a customer cannot fake the line.
+- Without the line, the whole prompt is one user message.
+- The model is trained to give the system message priority, but that is no guarantee. Test the attacks after every change.
+
+### Empty values
 
 If a case has no value for a `context` column, the gap stays empty in the answer prompt and becomes "not given" in judge prompts.

@@ -4,9 +4,11 @@
 
 Only the prompt may differ. The program refuses (exit code 2) if one of these is different:
 
-- use case, model settings or grading settings
+- use case, model settings, guard settings or grading settings
 - cases of the old run that are missing or were edited
 - graders of the old run that are missing or changed between must-pass and quality
+
+Human labels never count, because they belong to single answers.
 
 New cases and new graders are only left out, with a warning. A run with `--limit` can therefore not be checked against a complete baseline.
 
@@ -17,6 +19,8 @@ New cases and new graders are only left out, with a warning. A run with `--limit
 1. **Repeats:** a grader passes a case if more than half of the repeats passed. Repeats that were not graded do not count.
 2. **Cases:** a case passes if none of its must-pass graders failed. A missing verdict does not fail it.
 3. **Per grader:** only cases that were graded in both runs count.
+
+The numbers of the command `metrics` are not part of the gate. There, every answer counts on its own, also with repeats.
 
 ## Rules
 

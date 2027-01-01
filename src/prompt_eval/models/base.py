@@ -16,13 +16,21 @@ class Request:
 
     Attributes:
         label: Shown as progress, e.g. the case id.
-        prompt: The finished prompt.
+        prompt: The finished prompt. With `system`, only the message of the user.
         schema: JSON schema that the reply has to follow, None for free text.
+        system: Our own instructions, separate from the message of the user. None = everything is in `prompt`.
     """
 
     label: str
     prompt: str
     schema: dict | None = None
+    system: str | None = None
+
+    @property
+    def messages(self) -> list[dict[str, str]]:
+        """The request in the chat format that most services use."""
+        system = [{"role": "system", "content": self.system}] if self.system else []
+        return [*system, {"role": "user", "content": self.prompt}]
 
 
 @dataclass(frozen=True)

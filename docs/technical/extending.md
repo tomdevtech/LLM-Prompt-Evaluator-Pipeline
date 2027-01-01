@@ -10,6 +10,7 @@ Write a class that inherits from the interface, give it a name and put the file 
 | Judge grader | `JudgeGrader` | `grading/graders/` | `@judge_graders.register` | `grading.judge.<name>` |
 | Platform | `Platform` | `models/platforms/` | `@platforms.register` | `model.platform` |
 | Engine | `Engine` | `models/engines/` | `@engines.register` | `run.engine` |
+| Guard | `Guard` | `answering/guards/` | `@guards.register` | `guard.type` |
 | Metric | `Metric` | `metrics/` | `@metrics.register` | `metrics` |
 
 ## New code grader
@@ -67,7 +68,7 @@ class MyPlatform(Platform):
 
 - Errors may be raised. The engine notes them and continues.
 - If a request has a `schema`, the reply must be JSON in exactly this shape. The judge depends on it.
-- Send the prompt exactly as it is, and pass on all settings. `self.settings.given(...)` translates their names.
+- Send `request.messages` exactly as they are: an optional system message and the user message. Pass on all settings. `self.settings.given(...)` translates their names.
 - Return the tokens if the service names them. The metric `average_tokens` needs them.
 - Override `promptfoo_provider` if the platform should also work with the engine `promptfoo`.
 
@@ -78,6 +79,21 @@ Implement `run`. `self.platform` is the chosen platform, `self.folder` is a fold
 - Same number and order of replies as requests.
 - Catch errors and return them as `Reply("", seconds, error)`.
 - Placeholders in a question must not be filled.
+
+## New guard
+
+```python
+@guards.register("phone_number")
+class PhoneNumber(Guard):
+    """Blocks answers with a phone number."""
+
+    def blocks(self, answer: str) -> bool:
+        """Look for a long number."""
+        return bool(re.search(r"\d{7,}", answer))
+```
+
+- `self.prompt` is the prompt version with unfilled gaps.
+- Own settings: take them as further arguments in `__init__` after `prompt` and `reply`.
 
 ## New metric
 

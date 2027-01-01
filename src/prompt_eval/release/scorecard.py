@@ -3,7 +3,7 @@
 import hashlib
 import json
 from collections import defaultdict
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from prompt_eval.dataset.case import Case
@@ -25,6 +25,7 @@ class Scorecard:
         cases: Fingerprint per case. It changes when the case changes.
         must_pass: Per grader, whether a failure fails the whole case.
         verdicts: Per case and grader the share of passed repeats, None if it was not graded.
+        guard: Settings of the guard, empty if there was none.
     """
 
     name: str
@@ -35,6 +36,7 @@ class Scorecard:
     cases: dict[str, str]
     must_pass: dict[str, bool]
     verdicts: dict[str, dict[str, float | None]]
+    guard: dict = field(default_factory=dict)
 
     @classmethod
     def from_run(cls, run: RunResult) -> "Scorecard":
@@ -69,6 +71,7 @@ class Scorecard:
                 case: {grader: cls._share(passed) for grader, passed in graders.items()}
                 for case, graders in collected.items()
             },
+            guard=run.guard,
         )
 
     @classmethod

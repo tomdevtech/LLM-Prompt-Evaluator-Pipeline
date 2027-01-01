@@ -30,7 +30,9 @@ def run_evaluation(config_file: Path | str | None = None, limit: int | None = No
     cases = DatasetLoader().load_all(config.datasets)[: config.limit if limit is None else limit]
     created = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
     answers = Answerer.from_config(config).run(cases, config.repeats)
-    result = RunResult(config.name, config.prompt.stem, config.model, created, answers, grading=config.grading)
+    result = RunResult(
+        config.name, config.prompt.stem, config.model, created, answers, grading=config.grading, guard=config.guard
+    )
     folder = config.results_folder / result.folder_name
     result.save(folder)  # a crash while grading must not lose the answers
     return _grade(result, grading, config, folder)

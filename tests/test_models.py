@@ -106,6 +106,22 @@ def test_ollama_gets_all_settings(monkeypatch):
     }
 
 
+def test_system_message_is_sent_separately(post, monkeypatch):
+    calls = []
+
+    def fake_chat(self, **arguments):
+        calls.append(arguments["messages"])
+        return SimpleNamespace(message=SimpleNamespace(content="Hello"), prompt_eval_count=3, eval_count=4)
+
+    monkeypatch.setattr(ollama.Client, "chat", fake_chat)
+    request = Request("1", "Hi", system="Be nice")
+    OllamaPlatform(ModelSettings("m")).ask(request)
+    OpenAICompatiblePlatform(ModelSettings.from_config(OPENAI)).ask(request)
+    expected = [{"role": "system", "content": "Be nice"}, {"role": "user", "content": "Hi"}]
+    assert calls == [expected]
+    assert post[0]["json"]["messages"] == expected
+
+
 def test_ollama_on_another_computer():
     platform = OllamaPlatform(ModelSettings("m", url="http://server:11434"))
     assert platform.promptfoo_provider(None)["env"] == {"OLLAMA_BASE_URL": "http://server:11434"}
@@ -174,6 +190,13 @@ def test_promptfoo_does_not_run_placeholders_from_a_question(tmp_path):
     [test] = create_engine(OLLAMA, "promptfoo", tmp_path)._config([Request("1", question)], None)["tests"]
     assert "{{ env.SECRET" not in test["vars"]["prompt"]
     assert Environment().from_string(test["vars"]["prompt"]).render() == question  # noqa: S701 - plain text
+
+
+def test_promptfoo_gets_system_and_user_message_as_json(tmp_path):
+    request = Request("1", 'Say "{{ env.SECRET }}"\n[x]', system="Be nice")
+    [test] = create_engine(OLLAMA, "promptfoo", tmp_path)._config([request], None)["tests"]
+    text = Environment().from_string(test["vars"]["prompt"]).render()  # noqa: S701 - plain text
+    assert json.loads(text) == request.messages
 
 
 def test_promptfoo_keeps_the_order(tmp_path, monkeypatch):

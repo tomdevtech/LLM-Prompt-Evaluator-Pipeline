@@ -26,6 +26,7 @@ class EvalConfig:
         repeats: How often every case is answered, to find unstable cases.
         limit: Only use the first N cases, None for all.
         engine: Who sends the prompts, e.g. `python` or `promptfoo`.
+        guard: Stops answers that the customer must not see, see `Guard`. Empty for no guard.
         results_folder: Where the runs are saved.
         hints: What to try if a grader fails, shown in the report.
         baseline: File with the reference scores.
@@ -44,6 +45,7 @@ class EvalConfig:
     repeats: int = 1
     limit: int | None = None
     engine: str = "python"
+    guard: dict = field(default_factory=dict)
     results_folder: Path = Path("results")
     hints: dict[str, str] = field(default_factory=dict)
     baseline: Path | None = None

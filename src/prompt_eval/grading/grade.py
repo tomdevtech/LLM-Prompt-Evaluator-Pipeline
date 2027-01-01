@@ -51,7 +51,7 @@ class GraderContext:
     """
 
     SHARED: ClassVar[dict[str, frozenset]] = {
-        "judge": frozenset({"model", "context", "prompt", "rubric", "pairwise"}),
+        "judge": frozenset({"model", "context", "prompt", "rubric", "pairwise", "check_quotes"}),
     }
 
     texts: dict[str, str] = field(default_factory=dict)

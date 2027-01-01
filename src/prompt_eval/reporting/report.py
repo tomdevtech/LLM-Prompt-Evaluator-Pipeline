@@ -24,6 +24,7 @@ class Report:
         self.hints = hints or {}
         self.answers = {(answer.case.id, answer.repeat): answer for answer in result.answers}
         self.errors = [answer for answer in result.answers if answer.error]
+        self.blocked = [answer for answer in result.answers if answer.blocked_text is not None]
         self.groups: dict[str, list[Grade]] = defaultdict(list)
         for grade in result.grades:
             if grade.grader != "answered":  # failed calls have their own section
@@ -43,6 +44,7 @@ class Report:
         parts = [
             self._summary(),
             self._errors(),
+            self._blocked(),
             self._changes("Must change", must_pass=True),
             self._changes("Can change", must_pass=False),
             self._unstable(),
@@ -74,6 +76,14 @@ class Report:
             return ""
         lines = [f"- `{answer.case.id}`: {self._short(answer.error)}" for answer in self.errors[: self.EXAMPLES]]
         return "\n".join([f"## No answer: {len(self.errors)} failed calls", "", *lines])
+
+    def _blocked(self) -> str:
+        """List the answers that only the guard stopped. Without it, the customer would have seen them."""
+        if not self.blocked:
+            return ""
+        lines = [f"- `{answer.case.id}`: {self._short(answer.blocked_text)}" for answer in self.blocked]
+        title = f"## Blocked by the guard: {len(self.blocked)} of {len(self.answers)} answers"
+        return "\n".join([title, "", "The checks below see the fixed reply, not this text.", "", *lines])
 
     def _changes(self, title: str, must_pass: bool) -> str:
         """List the failed graders, most frequent first, with hint and examples."""
