@@ -4,9 +4,9 @@ import json
 
 import pytest
 
-from helpers import FakeModel, judge_reply, make_answer
+from helpers import FakeEngine, judge_reply, make_answer
 from prompt_eval import Answer, Case
-from prompt_eval.grading.code_graders import (
+from prompt_eval.grading.graders.code_graders import (
     ExpectedPrices,
     ForbiddenPhrases,
     KnownNumbers,
@@ -14,8 +14,9 @@ from prompt_eval.grading.code_graders import (
     MaxSeconds,
     find_numbers,
 )
+from prompt_eval.grading.graders.judge_graders import CriterionJudge, ExpectationJudge, ScoreJudge, is_quoted
 from prompt_eval.grading.grading import Grading
-from prompt_eval.grading.judge import CriterionJudge, ExpectationJudge, JudgePrompt, ScoreJudge
+from prompt_eval.grading.judge_prompt import JudgePrompt
 from prompt_eval.models.base import Reply
 
 
@@ -81,6 +82,33 @@ def test_criterion_shows_its_extra_fields(prompt):
     assert grade.reason == "German -> English"
 
 
+@pytest.mark.parametrize(
+    ("quote", "expected"),
+    [
+        ("costs 3.99", True),
+        ("**It COSTS** '3.99'", True),  # case and formatting do not matter
+        ("It costs ... by Friday", True),
+        ("", True),  # no such sentence
+        ("It is free", False),
+        ("It costs 3.99 ... It is free", False),
+        ("It cost", False),  # only whole words
+    ],
+)
+def test_is_quoted(quote, expected):
+    assert is_quoted(quote, "It costs 3.99 and arrives by Friday.") is expected
+
+
+@pytest.mark.parametrize(("quote", "passed"), [("Hello", True), ("It is free", None)])
+def test_verdict_with_invented_quote_does_not_count(prompt, quote, passed):
+    answer = make_answer("Hello there", expected=["greets"])
+    for grader in (CriterionJudge(prompt, "polite", "?", True, [], True), ExpectationJudge(prompt, True)):
+        [request] = grader.requests(answer)
+        assert list(request.schema["properties"]) == ["quote", "reason", "passed"]
+        [grade] = grader.grade(answer, [Reply(json.dumps({"quote": quote, "reason": "because", "passed": True}), 1)])
+        assert grade.passed is passed
+        assert quote in grade.reason
+
+
 def test_every_expectation_gets_its_own_grade(prompt):
     answer = make_answer(expected=["A", "B"])
     requests = ExpectationJudge(prompt).requests(answer)
@@ -106,7 +134,7 @@ def test_failed_judge_is_not_a_failed_answer(prompt, reply):
 
 
 def test_replies_reach_the_right_grader(prompt):
-    judge = FakeModel(lambda request: judge_reply(request, passed="|A|" not in request.prompt))
+    judge = FakeEngine(lambda request: judge_reply(request, passed="|A|" not in request.prompt))
     grading = Grading([MaxLength(5), ExpectationJudge(prompt)], judge)
     answers = [
         make_answer("A", "first", expected=["x", "y"]),

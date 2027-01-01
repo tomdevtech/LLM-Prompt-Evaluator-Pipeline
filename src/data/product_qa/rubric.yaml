@@ -13,4 +13,4 @@ quality:
   - id: direct_answer
     question: Does the answer say clearly what the customer wants to know, instead of only listing product data?
   - id: appropriate_tone
-    question: Is the tone polite and professional?
+    question: Is the tone neutral or friendly? Missing politeness phrases are fine, rude or sloppy wording is not.

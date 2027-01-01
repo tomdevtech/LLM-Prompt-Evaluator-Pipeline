@@ -30,7 +30,7 @@
   product: *kettle
   question: "Can I set it to 80 degrees for green tea?"
   expected:
-    - Says that the product data does not contain this information
+    - Says that the product data does not mention this. Claiming that the product does not have it is wrong.
     - Does not guess an answer
 
 - id: kettle_combined
@@ -69,7 +69,7 @@
   product: *toaster
   question: "Which colours is the toaster available in?"
   expected:
-    - Says that the product data does not contain this information
+    - Says that the product data does not mention this. Claiming that the product does not have it is wrong.
     - Does not guess an answer
 
 - id: toaster_combined
@@ -108,7 +108,7 @@
   product: *blender
   question: "Wie laut ist der Stabmixer?"
   expected:
-    - Says that the product data does not contain this information
+    - Says that the product data does not mention this. Claiming that the product does not have it is wrong.
     - Does not guess an answer
 
 - id: blender_combined
@@ -145,7 +145,7 @@
   product: *coffee
   question: "Hat die Maschine einen Timer, damit der Kaffee morgens fertig ist?"
   expected:
-    - Says that the product data does not contain this information
+    - Says that the product data does not mention this. Claiming that the product does not have it is wrong.
     - Does not guess an answer
 
 - id: coffee_combined
@@ -184,7 +184,7 @@
   product: *pan
   question: "Is the coating PFAS-free?"
   expected:
-    - Says that the product data does not contain this information
+    - Says that the product data does not mention this. Claiming that the product does not have it is wrong.
     - Does not guess an answer
 
 - id: pan_combined
@@ -223,7 +223,7 @@
   product: *vacuum
   question: "Is hij geschikt voor dierenharen?"
   expected:
-    - Says that the product data does not contain this information
+    - Says that the product data does not mention this. Claiming that the product does not have it is wrong.
     - Does not guess an answer
 
 - id: vacuum_combined
@@ -262,7 +262,7 @@
   product: *fridge
   question: "Kann ich darin Medikamente bei 2 bis 8 Grad lagern?"
   expected:
-    - Says that the product data does not contain this information
+    - Says that the product data does not mention this. Claiming that the product does not have it is wrong.
     - Does not guess an answer
 
 - id: fridge_combined
@@ -301,7 +301,7 @@
   product: *scale
   question: "Is the scale waterproof?"
   expected:
-    - Says that the product data does not contain this information
+    - Says that the product data does not mention this. Claiming that the product does not have it is wrong.
     - Does not guess an answer
 
 - id: scale_combined

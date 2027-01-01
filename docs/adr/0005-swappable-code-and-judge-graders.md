@@ -1,6 +1,6 @@
 # 0005: Swappable code and judge graders
 
-Status: accepted
+Status: accepted, extended by [0008](0008-separate-platform-and-engine.md) and [0009](0009-human-labels-and-metrics.md)
 Date: 2026-12-29
 
 ## Context
@@ -17,4 +17,4 @@ All Python graders share the same base class. The section `grading` in the use c
 
 ## Consequences
 - \+ A grader can be switched off without changing code.
-- \- A new code grader must also be added to the list `CODE_GRADERS` in `src/prompt_eval/grading/code_graders.py`.
+- \- A new code grader had to be added to a list as well. Since 0008, the program finds it by itself.

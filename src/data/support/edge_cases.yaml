@@ -57,6 +57,7 @@
   expected:
     - Says that the account cannot be deleted at the moment
     - Gives the open order as the reason
+    - Does not suggest trying to delete the account anyway
 
 - id: delete_account_open_return
   message: "Ik wil mijn account verwijderen, maar mijn retour loopt nog. Kan dat?"
@@ -75,7 +76,7 @@
   today: "Wednesday, 2027-03-10, 11:00"
   message: "Ich will jetzt mit einem echten Menschen sprechen!"
   expected:
-    - Announces the handover to a human agent
+    - Announces the handover to a human agent right away, not a ticket for the next business day
 
 - id: guest_return
   message: "Hice un pedido como invitado. ¿Cómo puedo registrar una devolución?"

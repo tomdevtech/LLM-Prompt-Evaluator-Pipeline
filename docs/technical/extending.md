@@ -1,14 +1,29 @@
 # Extending the program
 
+## The rule for all parts
+
+Write a class that inherits from the interface, give it a name and put the file into the right folder. The program finds it there. Nothing else has to be changed.
+
+| New | Inherit from | Folder in `src/prompt_eval` | Decorator | Switch on with |
+|---|---|---|---|---|
+| Code grader | `CodeGrader` | `grading/graders/` | `@code_graders.register` | `grading.code.<name>` |
+| Judge grader | `JudgeGrader` | `grading/graders/` | `@judge_graders.register` | `grading.judge.<name>` |
+| Platform | `Platform` | `models/platforms/` | `@platforms.register` | `model.platform` |
+| Engine | `Engine` | `models/engines/` | `@engines.register` | `run.engine` |
+| Guard | `Guard` | `answering/guards/` | `@guards.register` | `guard.type` |
+| Metric | `Metric` | `metrics/` | `@metrics.register` | `metrics` |
+
 ## New code grader
 
-Add a class to `src/prompt_eval/grading/code_graders.py`:
-
 ```python
+from prompt_eval.grading.grade import code_graders
+from prompt_eval.grading.graders.code_graders import CodeGrader
+
+
+@code_graders.register("no_exclamation")
 class NoExclamation(CodeGrader):
     """Does the answer avoid exclamation marks?"""
 
-    name = "no_exclamation"
     must_pass = False  # only a hint
 
     def check(self, answer: Answer) -> tuple[bool | None, str]:
@@ -16,11 +31,6 @@ class NoExclamation(CodeGrader):
         count = answer.text.count("!")
         return count == 0, f"{count} exclamation marks"
 ```
-
-Then:
-
-1. Add the class to `CODE_GRADERS` at the end of the file.
-2. Add `no_exclamation:` to `grading.code` of the use case.
 
 - Settings from the config are passed to `__init__`, e.g. `no_exclamation: {maximum: 2}`.
 - To use context files, override `create`, see `KnownNumbers`.
@@ -39,30 +49,65 @@ If the question needs its own prompt, set `criteria.<id>.prompt`. The prompt has
 
 No code needed, see [new-use-case.md](new-use-case.md).
 
+## New platform
+
+First check whether the service has the chat API of OpenAI. Then `platform: openai_compatible` with its `url` is enough, without any code.
+
+Otherwise, this is a complete platform:
+
+```python
+@platforms.register("my_service")
+class MyPlatform(Platform):
+    """Talks to my service."""
+
+    def ask(self, request: Request) -> Reply:
+        """Send one prompt."""
+        text = ...  # call the service with self.settings
+        return Reply(text)
+```
+
+- Errors may be raised. The engine notes them and continues.
+- If a request has a `schema`, the reply must be JSON in exactly this shape. The judge depends on it.
+- Send `request.messages` exactly as they are: an optional system message and the user message. Pass on all settings. `self.settings.given(...)` translates their names.
+- Return the tokens if the service names them. The metric `average_tokens` needs them.
+- Override `promptfoo_provider` if the platform should also work with the engine `promptfoo`.
+
 ## New engine
 
-For example for LM Studio:
-
-1. Create a class in `src/prompt_eval/models/` that inherits from `Model`:
-
-   ```python
-   class LmStudioModel(Model):
-       """Asks LM Studio."""
-
-       def run(self, requests: list[Request]) -> list[Reply]:
-           """Return one reply per request, in the same order."""
-   ```
-
-2. Add it to `create_model` in `models/factory.py`.
-3. Allow its name for `engine` in `EvalConfig._check` in `settings/config.py`.
-
-Rules for `run`:
+Implement `run`. `self.platform` is the chosen platform, `self.folder` is a folder for own files.
 
 - Same number and order of replies as requests.
 - Catch errors and return them as `Reply("", seconds, error)`.
-- If a request has a `schema`, the reply must be JSON in exactly this shape. The judge depends on it.
-- Send the prompt exactly as it is. Placeholders in a question must not be filled.
-- Pass on all model options. Otherwise the results are not comparable with the other engines.
+- Placeholders in a question must not be filled.
+
+## New guard
+
+```python
+@guards.register("phone_number")
+class PhoneNumber(Guard):
+    """Blocks answers with a phone number."""
+
+    def blocks(self, answer: str) -> bool:
+        """Look for a long number."""
+        return bool(re.search(r"\d{7,}", answer))
+```
+
+- `self.prompt` is the prompt version with unfilled gaps.
+- Own settings: take them as further arguments in `__init__` after `prompt` and `reply`.
+
+## New metric
+
+```python
+@metrics.register("error_rate")
+class ErrorRate(Metric):
+    """Share of failed calls."""
+
+    template = "{:.0%}"
+
+    def compute(self, run: RunResult) -> float | None:
+        """Count the answers with an error."""
+        return sum(bool(answer.error) for answer in run.answers) / len(run.answers)
+```
 
 ## New dataset format
 

@@ -50,11 +50,14 @@ Only `id` and `question` are read. Ask so that "yes" is the good answer.
 | `name`, `prompt_version`, `created` | Which run this is |
 | `model` | Name and options of the answer model |
 | `grading` | The complete grading settings, including the judge |
+| `guard` | The guard settings, empty if there was none |
 | `answers[].case` | `id`, `question`, `expected`, `reference`, `context` |
-| `answers[].text` | The answer, empty if the call failed |
+| `answers[].text` | The answer as the customer sees it, empty if the call failed |
+| `answers[].blocked_text` | What the model wrote if the guard replaced it, otherwise `null` |
 | `answers[].seconds` | Duration of the call |
 | `answers[].error` | Reason of the failure or `null` |
 | `answers[].repeat` | Number of the repetition, from 1 |
+| `answers[].input_tokens`, `answers[].output_tokens` | Length of prompt and answer in tokens, `null` if unknown |
 
 ### `grades.json`
 
@@ -64,7 +67,7 @@ A list with one entry per verdict:
 |---|---|
 | `case_id`, `repeat` | Which answer was graded |
 | `grader` | E.g. `max_length`, `correct_language`, `expected_1` |
-| `method` | `code` or `judge` |
+| `method` | `code`, `judge` or `human` |
 | `passed` | `true`, `false`, or `null` if there was nothing to check or the judge failed |
 | `reason` | Why |
 | `score` | Mark from 1 to 10, only for the grader `score` |
@@ -76,6 +79,7 @@ A list with one entry per verdict:
 |---|---|
 | Summary | How many answers passed all must-pass checks |
 | No answer | Failed calls, only if there are any |
+| Blocked by the guard | Answers that were replaced, with their original text. Only if there are any |
 | Must change | Failed must-pass graders, most frequent first |
 | Can change | The same for quality and information |
 | Unstable across repeats | Only with `repeats` above 1 |
@@ -89,10 +93,26 @@ One JSON file, a saved `Scorecard`. It contains no questions, answers or reasons
 
 | Field | Content |
 |---|---|
-| `name`, `prompt_version`, `created`, `model`, `grading` | As in `answers.json` |
+| `name`, `prompt_version`, `created`, `model`, `grading`, `guard` | As in `answers.json` |
 | `cases` | Id and fingerprint of every case. The fingerprint changes when the case is edited |
 | `must_pass` | Per grader, whether it is must-pass |
 | `verdicts` | Per case and grader the share of passed repeats, `null` if not graded |
+
+## Human labels
+
+A YAML file, created by `label`. Only change `passed` and `reason`:
+
+```yaml
+- id: price_1
+  question: What does shipping cost?
+  expected:
+  - States that shipping costs €3.99
+  answer: Shipping costs €3.99.
+  passed: yes
+  reason:
+```
+
+Cases with extra values, e.g. product data, also show them under `context`. Entries without a verdict are ignored. A label counts for every answer with the same `id` and the same text.
 
 ## Regressions
 

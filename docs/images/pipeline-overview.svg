@@ -21,7 +21,7 @@
   <path d="M635 334 V392" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#a7F93A7)"/>
   <rect x="380" y="400" width="510" height="92" rx="10" fill="#182431" stroke="#3A4D61" stroke-width="2"/>
   <text x="635" y="440" font-size="32" fill="#F1F5F8" font-weight="600" text-anchor="middle" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">Answer model</text>
-  <text x="635" y="474" font-size="25" fill="#AEBCCA" font-weight="400" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">runs locally with Ollama</text>
+  <text x="635" y="474" font-size="25" fill="#AEBCCA" font-weight="400" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">runs locally by default</text>
   <path d="M635 494 V522 H374 V548" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#a7F93A7)"/>
   <path d="M635 522 H896 V548" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#a7F93A7)"/>
   <rect x="130" y="556" width="488" height="244" rx="10" fill="#182431" stroke="#3A4D61" stroke-width="2"/>

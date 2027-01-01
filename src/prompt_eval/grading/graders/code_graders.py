@@ -4,7 +4,7 @@ import re
 from abc import abstractmethod
 
 from prompt_eval.answering.answerer import Answer
-from prompt_eval.grading.grade import Grade, Grader
+from prompt_eval.grading.grade import Grade, Grader, GraderContext, code_graders
 from prompt_eval.models.base import Reply
 
 
@@ -26,19 +26,6 @@ class CodeGrader(Grader):
     """Base class for graders with exactly one check."""
 
     method = "code"
-
-    @classmethod
-    def create(cls, settings: dict, texts: dict[str, str]) -> "CodeGrader":
-        """Create the grader from its config settings.
-
-        Args:
-            settings: The settings below the name of the grader.
-            texts: The loaded context files by name.
-
-        Returns:
-            The grader, ready to use.
-        """
-        return cls(**settings)
 
     def grade(self, answer: Answer, replies: list[Reply]) -> list[Grade]:
         """Run the check and wrap the result.
@@ -64,10 +51,10 @@ class CodeGrader(Grader):
         """
 
 
+@code_graders.register("max_length")
 class MaxLength(CodeGrader):
     """Is the answer short enough?"""
 
-    name = "max_length"
     must_pass = False
 
     def __init__(self, max_words: int):
@@ -91,10 +78,10 @@ class MaxLength(CodeGrader):
         return 0 < words <= self.max_words, f"{words} words"
 
 
+@code_graders.register("max_seconds")
 class MaxSeconds(CodeGrader):
     """Was the model fast enough?"""
 
-    name = "max_seconds"
     must_pass = False
 
     def __init__(self, seconds: float):
@@ -117,10 +104,9 @@ class MaxSeconds(CodeGrader):
         return answer.seconds <= self.seconds, f"{answer.seconds:.1f} seconds"
 
 
+@code_graders.register("expected_prices")
 class ExpectedPrices(CodeGrader):
     """Are all euro prices from the expectations in the answer?"""
-
-    name = "expected_prices"
 
     def check(self, answer: Answer) -> tuple[bool | None, str]:
         """Search the answer for every expected price.
@@ -138,10 +124,9 @@ class ExpectedPrices(CodeGrader):
         return not missing, f"missing: {sorted(missing)}" if missing else "all prices found"
 
 
+@code_graders.register("known_numbers")
 class KnownNumbers(CodeGrader):
     """Does the answer contain invented numbers?"""
-
-    name = "known_numbers"
 
     def __init__(self, sources: list[str]):
         """Set the allowed numbers.
@@ -152,17 +137,23 @@ class KnownNumbers(CodeGrader):
         self.sources = sources
 
     @classmethod
-    def create(cls, settings: dict, texts: dict[str, str]) -> "KnownNumbers":
+    def create(cls, settings: dict, context: GraderContext) -> list[Grader]:
         """Create the grader. In the config, `sources` are names of context files.
 
         Args:
             settings: The settings below the name of the grader.
-            texts: The loaded context files by name.
+            context: Loaded texts and shared settings.
 
         Returns:
             The grader with the texts of its sources.
+
+        Raises:
+            ValueError: If a source is not in the context files.
         """
-        return cls(**{**settings, "sources": [texts[name] for name in settings.get("sources", [])]})
+        names = settings.get("sources", [])
+        if unknown := set(names) - set(context.texts):
+            raise ValueError(f"{sorted(unknown)} not in context_files")
+        return [cls(**{**settings, "sources": [context.texts[name] for name in names]})]
 
     def check(self, answer: Answer) -> tuple[bool, str]:
         """Look for numbers that are not in the sources, the question or the context of the case.
@@ -178,10 +169,9 @@ class KnownNumbers(CodeGrader):
         return not unknown, f"unknown: {sorted(unknown)}" if unknown else "all numbers known"
 
 
+@code_graders.register("forbidden_phrases")
 class ForbiddenPhrases(CodeGrader):
     """Does the answer contain something it must not say?"""
-
-    name = "forbidden_phrases"
 
     def __init__(self, patterns: list[str]):
         """Set the patterns.
@@ -204,9 +194,3 @@ class ForbiddenPhrases(CodeGrader):
             if match := re.search(pattern, answer.text):
                 return False, f"found: {match.group()}"
         return True, "nothing found"
-
-
-# Add new code graders here.
-CODE_GRADERS = {
-    grader.name: grader for grader in (MaxLength, MaxSeconds, ExpectedPrices, KnownNumbers, ForbiddenPhrases)
-}

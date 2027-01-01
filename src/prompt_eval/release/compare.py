@@ -43,7 +43,7 @@ class Comparison:
             new: The run with the changed prompt.
 
         Raises:
-            NotComparable: If model, graders or cases do not match.
+            NotComparable: If model, guard, graders or cases do not match.
         """
         self.old = old
         self.new = new
@@ -65,6 +65,8 @@ class Comparison:
             problems.append(f"different use cases: {old.name} / {new.name}")
         if old.model != new.model:
             problems.append(f"different model settings: {old.model} / {new.model}")
+        if old.guard != new.guard:
+            problems.append("different guard settings")
         if old.grading and new.grading and old.grading != new.grading:
             problems.append("different grading settings, e.g. another judge")
         elif not (old.grading and new.grading):

@@ -7,8 +7,10 @@ from pathlib import Path
 import pytest
 
 from prompt_eval import DatasetLoader, EvalConfig
+from prompt_eval.answering.guard import create_guard
 from prompt_eval.answering.prompt import PromptBuilder
 from prompt_eval.grading.grading import Grading
+from prompt_eval.metrics.base import metrics
 from prompt_eval.release.gate import GateRules
 from prompt_eval.release.pairwise import PairwiseJudge
 
@@ -28,7 +30,9 @@ def test_usecase_is_ready_to_run(file):
     cases = DatasetLoader().load_all(config.datasets)
     builder = PromptBuilder.from_config(config)
     assert all(case.question in builder.build(case) for case in cases)
+    create_guard(config.guard, builder.source)
     Grading.from_config(config)
+    assert all(metrics.get(metric) for metric in config.metrics)
     if "pairwise" in config.grading.get("judge", {}):
         PairwiseJudge.from_config(config)
     for pattern in GateRules.from_config(config.gate).critical:

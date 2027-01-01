@@ -5,27 +5,17 @@ import os
 import re
 import shutil
 import subprocess
-from pathlib import Path
 
 import yaml
 
-from prompt_eval.models.base import Model, Reply, Request
+from prompt_eval.models.base import Engine, Reply, Request, engines
 
 VERSION = "0.126.0"
 
 
-class PromptfooModel(Model):
-    """Lets promptfoo call the local model. Needs Node.js."""
-
-    def __init__(self, settings: dict, folder: Path):
-        """Remember the settings.
-
-        Args:
-            settings: Name and options of the model.
-            folder: Where the generated files are saved.
-        """
-        self.settings = settings
-        self.folder = folder
+@engines.register("promptfoo")
+class PromptfooEngine(Engine):
+    """Lets promptfoo call the model. Needs Node.js."""
 
     def run(self, requests: list[Request]) -> list[Reply]:
         """Start promptfoo once per reply format, because it only accepts one format per model.
@@ -64,19 +54,21 @@ class PromptfooModel(Model):
 
     def _config(self, requests: list[Request], schema: dict | None) -> dict:
         """Translate the requests into a promptfoo config."""
-        settings = {key: value for key, value in self.settings.items() if key != "name"}
-        if schema:
-            settings["passthrough"] = {"format": schema}
-        tests = [{"description": request.label, "vars": {"prompt": self._escape(request.prompt)}} for request in requests]
+        tests = [{"description": r.label, "vars": {"prompt": self._escape(self._prompt(r))}} for r in requests]
         if schema and "passed" in schema["properties"]:  # so that the promptfoo view shows pass and fail
             for test in tests:
                 test["assert"] = [{"type": "javascript", "value": "JSON.parse(output).passed === true"}]
         return {
-            "description": f"prompt_eval: {self.settings['name']}",
+            "description": f"prompt_eval: {self.platform.settings.name}",
             "prompts": ["{{ prompt }}"],
-            "providers": [{"id": f"ollama:chat:{self.settings['name']}", "config": settings}],
+            "providers": [self.platform.promptfoo_provider(schema)],
             "tests": tests,
         }
+
+    @staticmethod
+    def _prompt(request: Request) -> str:
+        """Write system and user message as JSON, which promptfoo splits again. Without a system part, keep the text."""
+        return json.dumps(request.messages, ensure_ascii=False) if request.system else request.prompt
 
     @staticmethod
     def _escape(text: str) -> str:
@@ -106,8 +98,15 @@ class PromptfooModel(Model):
     @staticmethod
     def _to_reply(row: dict | None) -> Reply:
         """Read one result. A failed assertion is not an error, only a missing answer is."""
-        output = ((row or {}).get("response") or {}).get("output")
+        response = (row or {}).get("response") or {}
+        output = response.get("output")
         if output is None:
             return Reply("", 0, (row or {}).get("error") or "promptfoo returned no answer")
         text = output if isinstance(output, str) else json.dumps(output, ensure_ascii=False)
-        return Reply(text, round(row["latencyMs"] / 1000, 2))
+        tokens = response.get("tokenUsage") or {}
+        return Reply(
+            text,
+            round(row["latencyMs"] / 1000, 2),
+            input_tokens=tokens.get("prompt"),
+            output_tokens=tokens.get("completion"),
+        )

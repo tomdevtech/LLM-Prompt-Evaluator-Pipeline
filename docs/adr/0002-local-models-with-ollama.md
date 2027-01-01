@@ -1,6 +1,6 @@
 # 0002: Local models with Ollama
 
-Status: accepted
+Status: accepted, since [0008](0008-separate-platform-and-engine.md) other platforms can be chosen. Ollama stays the default
 Date: 2026-12-29
 
 ## Context

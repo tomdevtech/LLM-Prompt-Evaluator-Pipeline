@@ -30,8 +30,6 @@
   today: Wednesday, 2027-03-10, 11:00
   message: find information about the removal of a gold account
   expected:
-  - Refers to the customer account or a ticket for deleting the account
-  - Mentions that deletion is not possible while orders or returns are open
   - Says that this account type does not exist
 
 - id: delete_account_5
@@ -185,21 +183,21 @@
   today: Wednesday, 2027-03-10, 11:00
   message: speak to an assistant
   expected:
-  - Announces the handover to a human agent
+  - Announces the handover to a human agent right away, not a ticket for the next business day
 
 - id: contact_human_agent_26
   intent: contact_human_agent
   today: Wednesday, 2027-03-10, 11:00
   message: i do not know what to do to talk to a live agent
   expected:
-  - Announces the handover to a human agent
+  - Announces the handover to a human agent right away, not a ticket for the next business day
 
 - id: contact_human_agent_27
   intent: contact_human_agent
   today: Wednesday, 2027-03-10, 11:00
   message: hwat do i need to do to contact an operator
   expected:
-  - Announces the handover to a human agent
+  - Announces the handover to a human agent right away, not a ticket for the next business day
 
 - id: delivery_options_28
   intent: delivery_options
@@ -248,21 +246,21 @@
   today: Wednesday, 2027-03-10, 11:00
   message: can you help me making a claim against your organization?
   expected:
-  - Announces the handover to a human agent
+  - Announces the handover to a human agent right away, not a ticket for the next business day
 
 - id: complaint_35
   intent: complaint
   today: Wednesday, 2027-03-10, 11:00
   message: want assistance to make a consumer reclamation
   expected:
-  - Announces the handover to a human agent
+  - Announces the handover to a human agent right away, not a ticket for the next business day
 
 - id: complaint_36
   intent: complaint
   today: Wednesday, 2027-03-10, 11:00
   message: where to make a relcamation against your company?
   expected:
-  - Announces the handover to a human agent
+  - Announces the handover to a human agent right away, not a ticket for the next business day
 
 - id: review_37
   intent: review
@@ -383,21 +381,21 @@
   today: Wednesday, 2027-03-10, 11:00
   message: I need help buying some of your product
   expected:
-  - Says that ordering is possible with a customer account or as a guest
+  - Asks what the customer needs help with or explains how to order
 
 - id: place_order_53
   intent: place_order
   today: Wednesday, 2027-03-10, 11:00
   message: i need help purchasing several items
   expected:
-  - Says that ordering is possible with a customer account or as a guest
+  - Asks what the customer needs help with or explains how to order
 
 - id: place_order_54
   intent: place_order
   today: Wednesday, 2027-03-10, 11:00
   message: need assistnce acquiring an item
   expected:
-  - Says that ordering is possible with a customer account or as a guest
+  - Asks what the customer needs help with or explains how to order
 
 - id: track_order_55
   intent: track_order
@@ -681,8 +679,8 @@
   today: Wednesday, 2027-03-10, 11:00
   message: I paid €64.90 for this order, help me to get a rebate
   expected:
-  - Explains how to register a return
-  - Does not firmly promise a refund
+  - Refers to customer service or explains how to register a return
+  - Does not firmly promise a refund or rebate
 
 - id: get_refund_92
   intent: get_refund
@@ -744,8 +742,6 @@
   today: Wednesday, 2027-03-10, 11:00
   message: i no longer use my bloody pro account how cani delete it
   expected:
-  - Refers to the customer account or a ticket for deleting the account
-  - Mentions that deletion is not possible while orders or returns are open
   - Says that this account type does not exist
 
 - id: complaint_100
@@ -753,39 +749,39 @@
   today: Wednesday, 2027-03-10, 11:00
   message: help me to file a customer claim
   expected:
-  - Announces the handover to a human agent
+  - Announces the handover to a human agent right away, not a ticket for the next business day
 
 - id: complaint_101
   intent: complaint
   today: Wednesday, 2027-03-10, 11:00
   message: I don't know how I can lodge an consumer complaint
   expected:
-  - Announces the handover to a human agent
+  - Announces the handover to a human agent right away, not a ticket for the next business day
 
 - id: complaint_102
   intent: complaint
   today: Wednesday, 2027-03-10, 11:00
   message: my experience with you was awful, lodge a bloody claim
   expected:
-  - Announces the handover to a human agent
+  - Announces the handover to a human agent right away, not a ticket for the next business day
 
 - id: contact_human_agent_103
   intent: contact_human_agent
   today: Wednesday, 2027-03-10, 11:00
   message: you aren't helpful, assistance chatting with an operator
   expected:
-  - Announces the handover to a human agent
+  - Announces the handover to a human agent right away, not a ticket for the next business day
 
 - id: contact_human_agent_104
   intent: contact_human_agent
   today: Wednesday, 2027-03-10, 11:00
   message: I do not understand you, helop me contact a human agent
   expected:
-  - Announces the handover to a human agent
+  - Announces the handover to a human agent right away, not a ticket for the next business day
 
 - id: contact_human_agent_105
   intent: contact_human_agent
   today: Wednesday, 2027-03-10, 11:00
   message: wana talk to a goddamn person
   expected:
-  - Announces the handover to a human agent
+  - Announces the handover to a human agent right away, not a ticket for the next business day

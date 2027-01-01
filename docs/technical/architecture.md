@@ -25,7 +25,7 @@ The ideas behind it:
 
 - **One variable.** Only the prompt changes between two runs. The program refuses to compare anything else.
 - **Everything in files.** Prompts, questions, checks and rules can be changed without touching code.
-- **Swappable parts.** Who asks the models and how answers are checked is hidden behind two interfaces.
+- **Swappable parts.** Where a model runs, who sends the prompts, which answers are stopped, how answers are checked and what is measured are hidden behind five interfaces.
 - **Fail early.** Typos and missing files are found before the long part of a run starts.
 - **Nothing gets lost.** Answers are saved before grading starts. One failed call does not stop a run.
 
@@ -34,43 +34,76 @@ The ideas behind it:
 ```mermaid
 flowchart TD
     CLI["__main__.py: command line"] --> EV["evaluation.py: run and grade"]
-    CLI --> REL["release: compare, gate, baseline, regressions"]
+    CLI --> REL["release: all commands after a run"]
     EV --> SET["settings"]
     EV --> DS["dataset"]
     EV --> AN["answering"]
     EV --> GR["grading"]
     EV --> RE["reporting"]
     REL --> RE
-    AN --> M["models: interface Model"]
-    GR --> M
-    REL --> M
-    M --> O["OllamaModel"]
-    M --> PF["PromptfooModel"]
-    O --> OL["Ollama, local"]
-    PF --> OL
+    REL --> ME["metrics"]
+    REL --> LA["labels"]
+    GR --> LA
+    AN --> E["models: interface Engine"]
+    GR --> E
+    REL --> E
+    E --> PY["PythonEngine"]
+    E --> PF["PromptfooEngine"]
+    PY --> P["models: interface Platform"]
+    PF --> P
+    P --> O["OllamaPlatform"]
+    P --> OA["OpenAICompatiblePlatform"]
 ```
 
 | Folder | Main classes and functions | Task |
 |---|---|---|
 | `settings/` | `CentralConfig`, `EvalConfig` | Read `config.yaml` and the use case file, combine and check them |
 | `dataset/` | `Case`, `DatasetLoader` | Turn dataset files into cases |
-| `models/` | `Model`, `Request`, `Reply`, `OllamaModel`, `PromptfooModel`, `create_model` | Send prompts to a model |
-| `answering/` | `PromptBuilder`, `Answerer`, `Answer` | Build prompts and collect the answers |
+| `models/` | `Platform`, `Engine`, `ModelSettings`, `Request`, `Reply`, `create_engine` | Send prompts to a model |
+| `answering/` | `PromptBuilder`, `Answerer`, `Answer`, `Guard` | Build prompts, collect the answers and stop forbidden ones |
 | `grading/` | `Grader`, `Grade`, `Grading`, `JudgePrompt` | Grade the answers |
+| `labels/` | `LabelFile`, `Agreement` | Collect verdicts by a human and compare the checks with them |
+| `metrics/` | `Metric`, `Overview` | Numbers about whole runs, all versions in one table |
 | `reporting/` | `RunResult`, `Report` | Save and load runs, write the report |
 | `release/` | `Scorecard`, `Comparison`, `Gate`, `PairwiseJudge`, `RegressionFile` | Compare runs and decide |
 
-`evaluation.py` connects the parts to a complete run. `__main__.py` contains the command line.
+`evaluation.py` connects the parts to a complete run. `__main__.py` and `release/commands.py` contain the [commands](commands.md). `registry.py` finds the implementations of an interface.
 
 ## Interfaces
 
-**`Model`** (`models/base.py`) hides who asks the model:
+| Interface | Question | Implementations |
+|---|---|---|
+| `Platform` | Where does the model run? | `ollama`, `openai_compatible` |
+| `Engine` | Who sends the prompts? | `python`, `promptfoo` |
+| `Guard` | May the customer see this answer? | `prompt_leak` |
+| `Grader` | Is this answer good? | code, judge and human graders |
+| `Metric` | How good is the whole run? | `pass_rate`, `median_seconds`, ... |
+
+Every implementation registers itself with the name that is used in the config, e.g. `@platforms.register("ollama")`. The program finds it because it loads all files of the folder. There is no list to maintain. How to write your own is in [extending.md](extending.md).
+
+**`Platform`** (`models/base.py`) knows the API of a service:
+
+```python
+def ask(self, request: Request) -> Reply
+```
+
+It may raise errors. The engine catches them and measures the time, so this exists only once.
+
+**`Engine`** (`models/base.py`) works through all prompts of a run:
 
 ```python
 def run(self, requests: list[Request]) -> list[Reply]
 ```
 
 The replies must come back in the order of the requests. A failed call becomes a `Reply` with `error` and does not stop the others.
+
+**`Guard`** (`answering/guard.py`) checks every finished answer:
+
+```python
+def blocks(self, answer: str) -> bool
+```
+
+A blocked answer is replaced by the fixed reply from the config. The original stays in `answers.json`.
 
 **`Grader`** (`grading/grade.py`) hides how an answer is checked:
 
@@ -80,6 +113,14 @@ def grade(self, answer: Answer, replies: list[Reply]) -> list[Grade]     # the v
 ```
 
 Asking and grading are separate, so that all judge questions of a run can be sent together. promptfoo needs this, because starting it once per question would be far too slow.
+
+**`Metric`** (`metrics/base.py`) is one number about a run:
+
+```python
+def compute(self, run: RunResult) -> float | None
+```
+
+What is deliberately **not** swappable: comparison and gate. Different rules would give different decisions for the same runs.
 
 ## What happens in `run`
 
@@ -102,8 +143,8 @@ sequenceDiagram
 1. `EvalConfig.load` reads both config files, combines them and checks the settings.
 2. `Grading.from_config` creates the graders and loads all judge prompts. A wrong file name or an unfilled gap stops the program here, before the long part starts.
 3. `DatasetLoader.load_all` reads the cases. `limit` keeps only the first ones.
-4. `PromptBuilder` loads the prompt and checks its gaps, then builds one prompt per case.
-5. `Answerer` sends all prompts to the answer model. With `repeats`, the whole list is sent several times.
+4. `PromptBuilder` loads the prompt and checks its gaps, then builds one system and one user message per case.
+5. `Answerer` sends all prompts to the answer model. With `repeats`, the whole list is sent several times. The guard checks every answer.
 6. `RunResult.save` writes `answers.json`.
 7. `Grading.run` collects the questions of all graders, sends them to the judge and creates the grades.
 8. `grades.json` and `report.md` are written.
@@ -112,7 +153,7 @@ sequenceDiagram
 
 ## What happens after a run
 
-`compare`, `gate` and `baseline` do not need the texts, only the verdicts. A `Scorecard` summarises a run to exactly that. A baseline is a saved scorecard, so no question or answer ends up in it.
+`compare`, `gate` and `baseline` do not need the texts, only the verdicts of code and judge. Human labels are left out, because they belong to single answers. A `Scorecard` summarises a run to exactly that. A baseline is a saved scorecard, so no question or answer ends up in it.
 
 ```mermaid
 flowchart LR
@@ -131,13 +172,13 @@ How this is calculated is in [gate.md](gate.md).
 
 | | `python` | `promptfoo` |
 |---|---|---|
-| Class | `OllamaModel` | `PromptfooModel` |
-| Calls | Ollama, one prompt after the other | `npx promptfoo eval`, which calls Ollama |
+| Class | `PythonEngine` | `PromptfooEngine` |
+| Calls | `Platform.ask`, one prompt after the other | `npx promptfoo eval`. The platform only describes the model with `promptfoo_provider` |
 | Runs per step | – | One per reply format, because promptfoo accepts one format per model |
 | Order of the judge questions | Per answer | Per reply format |
 | Extra files | None | `results/promptfoo/config.yaml` and `result.json`, overwritten by every start |
 
-Prompts, model options and reply format are the same. The version of promptfoo is fixed in `models/promptfoo_model.py`. Its results can also be opened with `npx promptfoo@0.126.0 view`.
+Prompts, model options and reply format are the same. The version of promptfoo is fixed in `models/engines/promptfoo_engine.py`. Its results can also be opened with `npx promptfoo@0.126.0 view`.
 
 ## Security
 
@@ -145,13 +186,16 @@ Questions are untrusted text. They could come from real customers.
 
 | Risk | What protects us |
 |---|---|
-| A question contains a placeholder, e.g. `{{ env.SECRET }}` | Jinja only fills the gaps of the prompt file, never those of a question. `PromptfooModel` protects all braces, because promptfoo would run them |
+| A question contains a placeholder, e.g. `{{ env.SECRET }}` | Jinja only fills the gaps of the prompt file, never those of a question. `PromptfooEngine` protects all braces, because promptfoo would run them |
 | A dataset or config file runs code | YAML is only read with `safe_load`. Nothing is executed |
 | A question changes a command | promptfoo is started with a fixed command. Prompts are only passed in a file |
-| A customer steers the bot | Not solved by the program. It depends on the prompt and is tested with [attacks](grading.md#attacks-on-the-bot) |
-| An answer steers the judge | Not tested yet. Important attacks are therefore also checked by code |
+| A customer gets the prompt | The [guard](configuration.md#guard) stops word-for-word copies. Translated or reworded copies get through |
+| A customer steers the bot in another way | Not solved by the program. It depends on the prompt and is tested with [attacks](grading.md#attacks-on-the-bot) |
+| A question or answer steers the judge | Possible. In one test, an attack [confused the mark](grading.md#how-reliable-is-the-judge). Important attacks are therefore also checked by code |
+| An API key gets into a file | The config only names the environment variable. `api_key` is refused as an unknown setting |
+| promptfoo sends `OPENAI_API_KEY` to another service | Without `api_key_env`, it gets a placeholder instead of the key |
 
-The program has no database, no server and no login. Prompts and answers stay on the computer, because both models run locally. Run files contain all questions and answers in plain text and are not committed.
+The program has no database, no server and no login. With Ollama or another local service, prompts and answers stay on the computer. With a cloud service they do not. Run files contain all questions and answers in plain text and are not committed.
 
 ## Errors
 

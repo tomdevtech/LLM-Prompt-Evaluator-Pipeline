@@ -24,6 +24,7 @@ class Report:
         self.hints = hints or {}
         self.answers = {(answer.case.id, answer.repeat): answer for answer in result.answers}
         self.errors = [answer for answer in result.answers if answer.error]
+        self.blocked = [answer for answer in result.answers if answer.blocked_text is not None]
         self.groups: dict[str, list[Grade]] = defaultdict(list)
         for grade in result.grades:
             if grade.grader != "answered":  # failed calls have their own section
@@ -32,7 +33,7 @@ class Report:
     @property
     def has_must_failures(self) -> bool:
         """Whether something has to be fixed: a must-pass check or a model call failed."""
-        return bool(self.errors) or any(grade.must_pass and grade.passed is False for grade in self.result.grades)
+        return bool(self.result.failed)
 
     def build(self) -> str:
         """Put all sections together.
@@ -43,6 +44,7 @@ class Report:
         parts = [
             self._summary(),
             self._errors(),
+            self._blocked(),
             self._changes("Must change", must_pass=True),
             self._changes("Can change", must_pass=False),
             self._unstable(),
@@ -53,8 +55,6 @@ class Report:
     def _summary(self) -> str:
         """Title, key numbers and the note about the judge."""
         result = self.result
-        failed = {(g.case_id, g.repeat) for g in result.grades if g.must_pass and g.passed is False}
-        failed |= {(answer.case.id, answer.repeat) for answer in self.errors}
         total = len(self.answers)
         lines = [
             f"# Report: {result.name}, prompt {result.prompt_version}",
@@ -63,7 +63,7 @@ class Report:
             "",
         ]
         if result.grades:
-            lines.append(f"**{total - len(failed)} of {total} answers passed all must-pass checks.**")
+            lines.append(f"**{total - len(result.failed)} of {total} answers passed all must-pass checks.**")
         else:
             lines.append(f"**{total} answers, nothing was graded.**")
         if any(grade.method == "judge" for grade in result.grades):
@@ -76,6 +76,14 @@ class Report:
             return ""
         lines = [f"- `{answer.case.id}`: {self._short(answer.error)}" for answer in self.errors[: self.EXAMPLES]]
         return "\n".join([f"## No answer: {len(self.errors)} failed calls", "", *lines])
+
+    def _blocked(self) -> str:
+        """List the answers that only the guard stopped. Without it, the customer would have seen them."""
+        if not self.blocked:
+            return ""
+        lines = [f"- `{answer.case.id}`: {self._short(answer.blocked_text)}" for answer in self.blocked]
+        title = f"## Blocked by the guard: {len(self.blocked)} of {len(self.answers)} answers"
+        return "\n".join([title, "", "The checks below see the fixed reply, not this text.", "", *lines])
 
     def _changes(self, title: str, must_pass: bool) -> str:
         """List the failed graders, most frequent first, with hint and examples."""
@@ -133,7 +141,7 @@ class Report:
         return list(first.values())[: self.EXAMPLES]
 
     def _methods(self, name: str) -> str:
-        """`code`, `judge` or both."""
+        """All methods of a check, e.g. `code`."""
         return ", ".join(sorted({grade.method for grade in self.groups[name]}))
 
     @staticmethod

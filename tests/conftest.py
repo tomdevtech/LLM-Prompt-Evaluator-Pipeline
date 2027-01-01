@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from helpers import FakeModel, judge_reply
+from helpers import FakeEngine, judge_reply
 
 CENTRAL = {
     "usecase": "shop.yaml",
@@ -15,6 +15,7 @@ CENTRAL = {
     "run": {"engine": "python", "repeats": 1, "limit": None, "results_folder": "results"},
     "limits": {"max_words": 5, "max_seconds": 10, "min_score": 7},
     "gate": {"min_pass_rate": 0.5},
+    "metrics": ["pass_rate", "average_words"],
 }
 USECASE = {
     "name": "shop",
@@ -32,6 +33,7 @@ USECASE = {
             "score": {"prompt": "judge.txt"},
             "pairwise": "pairwise.txt",
         },
+        "human": {"labels": {"file": "labels.yaml", "note": "Invented answers"}},
     },
     "baseline": "baselines/shop.json",
     "gate": {"critical": ["price*"]},
@@ -50,17 +52,17 @@ class Shop:
         """Start with a use case that passes everything."""
         self.central = json.loads(json.dumps(CENTRAL))
         self.usecase = json.loads(json.dumps(USECASE))
-        self.model = FakeModel(lambda request: "It costs 3,99 €")
-        self.judge = FakeModel(judge_reply)
+        self.model = FakeEngine(lambda request: "It costs 3,99 €")
+        self.judge = FakeEngine(judge_reply)
 
     def write(self) -> None:
         """Write both config files."""
         Path("config.yaml").write_text(yaml.safe_dump(self.central, sort_keys=False), encoding="utf-8")
         Path("shop.yaml").write_text(yaml.safe_dump(self.usecase, sort_keys=False), encoding="utf-8")
 
-    def create_model(self, settings: dict, engine: str, folder: Path) -> FakeModel:
-        """Replace the real `create_model`."""
-        return self.model if settings["name"] == "answer-model" else self.judge
+    def create_engine(self, model: dict, engine: str, folder: Path) -> FakeEngine:
+        """Replace the real `create_engine`."""
+        return self.model if model["name"] == "answer-model" else self.judge
 
 
 @pytest.fixture
@@ -80,5 +82,5 @@ def shop(tmp_path, monkeypatch) -> Shop:
     shop = Shop()
     shop.write()
     for module in ("answering.answerer", "grading.grading", "release.pairwise"):
-        monkeypatch.setattr(f"prompt_eval.{module}.create_model", shop.create_model)
+        monkeypatch.setattr(f"prompt_eval.{module}.create_engine", shop.create_engine)
     return shop
