@@ -124,6 +124,14 @@ What is deliberately **not** swappable: comparison and gate. Different rules wou
 
 ## What happens in `run`
 
+The whole way from a test question to the decision of the gate:
+
+<p align="center">
+  <img src="../images/evaluation-swimlane.svg" width="760" alt="Four lanes: you, program, models and saved files. In run, the program reads settings, loads questions, builds prompts, asks the answer model, applies the guard, checks the answers with code and judge, and saves answers, grades and report. In gate, it compares the new run with the baseline. If it is not good enough, you improve the prompt and start again. Otherwise you can save it as the new baseline.">
+</p>
+
+The calls of `run` in detail:
+
 ```mermaid
 sequenceDiagram
     participant E as evaluation.py
@@ -134,9 +142,9 @@ sequenceDiagram
     E->>A: one prompt per question
     A-->>E: answers
     E->>F: answers.json
-    E->>E: code checks
     E->>J: one question per check
     J-->>E: verdicts with reasons
+    E->>E: code checks, collect all grades
     E->>F: grades.json and report.md
 ```
 
@@ -167,6 +175,22 @@ flowchart LR
 ```
 
 How this is calculated is in [gate.md](gate.md).
+
+## Every important function call
+
+Both graphics show the same calls of `run` and `gate` with the engine `python`, and use the same numbers. Small helpers are left out.
+
+**As a process:** the arrows show the order, the lanes show which part of the program works.
+
+<p align="center">
+  <a href="../images/function-swimlane.svg"><img src="../images/function-swimlane.svg" width="860" alt="Swimlane with one box per function. The command run goes through settings, checks, test cases, answers and grades. The command gate goes through the comparison with the baseline and the decision, which ends with passed or failed."></a>
+</p>
+
+**As a tree:** an indented function is called by the one above it. The file is on the right.
+
+<p align="center">
+  <a href="../images/call-tree.svg"><img src="../images/call-tree.svg" width="860" alt="Call tree of run_evaluation and check_gate in seven numbered steps, with a short description and the file of every function."></a>
+</p>
 
 ## The two engines
 

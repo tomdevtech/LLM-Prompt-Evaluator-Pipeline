@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1500" width="1400" height="1500" role="img" aria-labelledby="title">
+  <title id="title">Swimlane: from a test question to a decision</title>
+  <defs><marker id="m7F93A7" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#7F93A7"/></marker><marker id="mF2B544" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#F2B544"/></marker><marker id="mF28B75" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#F28B75"/></marker><marker id="m7BD69B" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#7BD69B"/></marker></defs>
+  <rect width="1400" height="1500" fill="#0F1720"/>
+  <rect x="76" y="160" width="326" height="1316" fill="#141F2A"/>
+  <rect x="728" y="160" width="326" height="1316" fill="#141F2A"/>
+  <text x="239" y="202" font-size="30" fill="#F1F5F8" font-weight="600" text-anchor="middle" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">You</text>
+  <text x="565" y="202" font-size="30" fill="#F1F5F8" font-weight="600" text-anchor="middle" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">Program</text>
+  <text x="891" y="202" font-size="30" fill="#F1F5F8" font-weight="600" text-anchor="middle" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">Models</text>
+  <text x="1217" y="202" font-size="30" fill="#F1F5F8" font-weight="600" text-anchor="middle" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">Saved files</text>
+  <path d="M76 222 H1380" stroke="#3A4D61" stroke-width="2"/>
+  <path d="M76 1166 H1380" stroke="#3A4D61" stroke-width="2" stroke-dasharray="8 8"/>
+  <text x="46" y="694" font-size="30" fill="#63CDBE" font-weight="600" text-anchor="middle" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" transform="rotate(-90 46 694)">run</text>
+  <text x="46" y="1332" font-size="30" fill="#63CDBE" font-weight="600" text-anchor="middle" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" transform="rotate(-90 46 1332)">gate</text>
+  <text x="60" y="72" font-size="50" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">From a test question to a decision</text>
+  <text x="60" y="118" font-size="25" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">Who does what, from top to bottom. Green names are the objects in the code.</text>
+  <rect x="107" y="242" width="264" height="108" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="127" y="290" font-size="27" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">Settings</text>
+  <text x="127" y="320" font-size="21" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">model, checks, rules</text>
+  <rect x="433" y="242" width="264" height="108" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="453" y="275" font-size="27" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">Read settings</text>
+  <text x="453" y="305" font-size="21" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">and find typos</text>
+  <text x="453" y="335" font-size="21" fill="#63CDBE" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">EvalConfig</text>
+  <rect x="107" y="386" width="264" height="108" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="127" y="434" font-size="27" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">Test dataset</text>
+  <text x="127" y="464" font-size="21" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">questions, expectations</text>
+  <rect x="433" y="386" width="264" height="108" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="453" y="419" font-size="27" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">Load questions</text>
+  <text x="453" y="449" font-size="21" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">one common format</text>
+  <text x="453" y="479" font-size="21" fill="#63CDBE" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">Case</text>
+  <rect x="107" y="530" width="264" height="78" rx="10" fill="#1B2836" stroke="#F2B544" stroke-width="3"/>
+  <text x="127" y="563" font-size="27" fill="#F2B544" font-weight="600" text-anchor="start" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">Prompt version</text>
+  <text x="127" y="593" font-size="21" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">the only variable</text>
+  <rect x="107" y="624" width="264" height="78" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="127" y="657" font-size="27" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">Context</text>
+  <text x="127" y="687" font-size="21" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">e.g. shop rules</text>
+  <rect x="433" y="562" width="264" height="108" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="453" y="595" font-size="27" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">Build prompt</text>
+  <text x="453" y="625" font-size="21" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">fill all gaps</text>
+  <text x="453" y="655" font-size="21" fill="#63CDBE" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">Request</text>
+  <rect x="759" y="562" width="264" height="108" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="779" y="595" font-size="27" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">Answer model</text>
+  <text x="779" y="625" font-size="21" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">writes the answer</text>
+  <text x="779" y="655" font-size="21" fill="#63CDBE" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">Reply</text>
+  <rect x="433" y="730" width="264" height="108" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="453" y="763" font-size="27" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">Guard</text>
+  <text x="453" y="793" font-size="21" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">stops prompt leaks</text>
+  <text x="453" y="823" font-size="21" fill="#63CDBE" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">Answer</text>
+  <rect x="1085" y="730" width="264" height="108" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="1105" y="778" font-size="27" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">answers.json</text>
+  <text x="1105" y="808" font-size="21" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">saved before grading</text>
+  <rect x="107" y="874" width="264" height="108" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="127" y="922" font-size="27" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">Rubric</text>
+  <text x="127" y="952" font-size="21" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">and judge prompts</text>
+  <rect x="433" y="874" width="264" height="108" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="453" y="922" font-size="27" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">Check answers</text>
+  <text x="453" y="952" font-size="21" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">with code and judge</text>
+  <rect x="759" y="874" width="264" height="108" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="779" y="907" font-size="27" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">Judge model</text>
+  <text x="779" y="937" font-size="21" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">yes or no, with reason</text>
+  <text x="779" y="967" font-size="21" fill="#63CDBE" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">Reply</text>
+  <rect x="433" y="1018" width="264" height="108" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="453" y="1051" font-size="27" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">Collect verdicts</text>
+  <text x="453" y="1081" font-size="21" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">one per check</text>
+  <text x="453" y="1111" font-size="21" fill="#63CDBE" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">Grade</text>
+  <rect x="1085" y="1018" width="264" height="108" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="1105" y="1051" font-size="27" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">grades.json</text>
+  <text x="1105" y="1081" font-size="21" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">and report.md</text>
+  <text x="1105" y="1111" font-size="21" fill="#63CDBE" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">RunResult</text>
+  <rect x="433" y="1206" width="264" height="108" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="453" y="1239" font-size="27" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">Compare</text>
+  <text x="453" y="1269" font-size="21" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">case by case</text>
+  <text x="453" y="1299" font-size="21" fill="#63CDBE" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">Scorecard</text>
+  <rect x="1085" y="1206" width="264" height="108" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="1105" y="1254" font-size="27" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">New run</text>
+  <text x="1105" y="1284" font-size="21" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">and the baseline</text>
+  <rect x="433" y="1350" width="264" height="108" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="453" y="1383" font-size="27" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">Good enough?</text>
+  <text x="453" y="1413" font-size="21" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">rules from the config</text>
+  <text x="453" y="1443" font-size="21" fill="#63CDBE" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">Gate</text>
+  <rect x="107" y="1350" width="264" height="108" rx="10" fill="#1B2836" stroke="#F28B75" stroke-width="3"/>
+  <text x="127" y="1398" font-size="27" fill="#F28B75" font-weight="600" text-anchor="start" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">Improve prompt</text>
+  <text x="127" y="1428" font-size="21" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">read the report first</text>
+  <rect x="1085" y="1350" width="264" height="108" rx="10" fill="#1B2836" stroke="#7BD69B" stroke-width="3"/>
+  <text x="1105" y="1398" font-size="27" fill="#7BD69B" font-weight="600" text-anchor="start" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">New baseline</text>
+  <text x="1105" y="1428" font-size="21" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">saved by your command</text>
+  <path d="M371 296 H427" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <path d="M371 440 H427" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <path d="M371 928 H427" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <path d="M371 569 H402 V616 H427" fill="none" stroke="#F2B544" stroke-width="3" stroke-linejoin="round" marker-end="url(#mF2B544)"/>
+  <path d="M371 663 H402 V638 H427" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <path d="M565 350 V380" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <path d="M565 494 V556" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <path d="M565 838 V868" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <path d="M565 982 V1012" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <path d="M565 1314 V1344" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <path d="M697 616 H753" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <path d="M891 670 V762 H703" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <path d="M697 806 H1079" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <path d="M697 928 H753" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <path d="M891 982 V1050 H703" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <path d="M697 1094 H1079" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <path d="M1217 1126 V1200" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <path d="M1085 1260 H703" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <path d="M433 1404 H377" fill="none" stroke="#F28B75" stroke-width="3" stroke-linejoin="round" marker-end="url(#mF28B75)"/>
+  <path d="M697 1404 H1079" fill="none" stroke="#7BD69B" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7BD69B)"/>
+  <path d="M107 1404 H88 V569 H101" fill="none" stroke="#F28B75" stroke-width="3" stroke-linejoin="round" marker-end="url(#mF28B75)"/>
+  <text x="402" y="1390" font-size="23" fill="#F28B75" font-weight="600" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">no</text>
+  <text x="891" y="1390" font-size="23" fill="#7BD69B" font-weight="600" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">yes</text>
+</svg>
