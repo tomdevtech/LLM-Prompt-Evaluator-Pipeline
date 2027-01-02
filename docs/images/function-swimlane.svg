@@ -1,0 +1,279 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 4462" width="1800" height="4462" role="img" aria-labelledby="title">
+  <title id="title">Swimlane of all important function calls</title>
+  <defs><marker id="m7F93A7" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#7F93A7"/></marker></defs>
+  <rect width="1800" height="4462" fill="#0F1720"/>
+  <text x="48" y="74" font-size="50" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">The evaluation as a process, call by call</text>
+  <text x="48" y="118" font-size="25" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">Every box is one function. Follow the arrows from top to bottom. The numbers match the call tree.</text>
+  <rect x="48" y="147" width="16" height="16" rx="3" fill="#F2B544"/>
+  <text x="74" y="162" font-size="22" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">uses the prompt version</text>
+  <rect x="363" y="147" width="16" height="16" rx="3" fill="#63CDBE"/>
+  <text x="389" y="162" font-size="22" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">asks a model</text>
+  <rect x="557" y="147" width="16" height="16" rx="3" fill="#7BD69B"/>
+  <text x="583" y="162" font-size="22" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">saved or passed</text>
+  <rect x="784" y="147" width="16" height="16" rx="3" fill="#F28B75"/>
+  <text x="810" y="162" font-size="22" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">failed</text>
+  <text x="1774" y="162" font-size="22" fill="#AEBCCA" font-weight="400" text-anchor="end" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">Counts: one test question of support</text>
+  <rect x="76" y="190" width="283" height="2982" fill="#141F2A"/>
+  <text x="217" y="228" font-size="27" fill="#F1F5F8" font-weight="600" text-anchor="middle" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">Start</text>
+  <text x="217" y="256" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="middle" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">evaluation.py</text>
+  <text x="500" y="228" font-size="27" fill="#F1F5F8" font-weight="600" text-anchor="middle" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">Input</text>
+  <text x="500" y="256" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="middle" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">settings, dataset</text>
+  <rect x="642" y="190" width="283" height="2982" fill="#141F2A"/>
+  <text x="783" y="228" font-size="27" fill="#F1F5F8" font-weight="600" text-anchor="middle" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">Answers</text>
+  <text x="783" y="256" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="middle" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">answering</text>
+  <text x="1066" y="228" font-size="27" fill="#F1F5F8" font-weight="600" text-anchor="middle" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">Grades</text>
+  <text x="1066" y="256" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="middle" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">grading</text>
+  <rect x="1208" y="190" width="283" height="2982" fill="#141F2A"/>
+  <text x="1349" y="228" font-size="27" fill="#F1F5F8" font-weight="600" text-anchor="middle" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">Models</text>
+  <text x="1349" y="256" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="middle" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">models</text>
+  <text x="1632" y="228" font-size="27" fill="#F1F5F8" font-weight="600" text-anchor="middle" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">Files</text>
+  <text x="1632" y="256" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="middle" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">reporting</text>
+  <path d="M76 274 H1774" stroke="#3A4D61" stroke-width="2"/>
+  <rect x="95" y="294" width="244" height="94" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="111" y="325" font-size="22" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">run_evaluation()</text>
+  <text x="111" y="349" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">evaluation.py</text>
+  <text x="111" y="374" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">the command run</text>
+  <rect x="378" y="294" width="244" height="94" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="394" y="325" font-size="22" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">load()</text>
+  <text x="394" y="349" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">EvalConfig</text>
+  <text x="394" y="374" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">starts with the settings</text>
+  <path d="M339 341 H372" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <rect x="378" y="414" width="244" height="94" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="394" y="445" font-size="22" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">apply()</text>
+  <text x="394" y="469" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">CentralConfig</text>
+  <text x="394" y="494" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">joins both config files</text>
+  <path d="M500 388 V408" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <rect x="378" y="534" width="244" height="94" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="394" y="565" font-size="22" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">_check()</text>
+  <text x="394" y="589" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">EvalConfig</text>
+  <text x="394" y="614" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">finds typos</text>
+  <path d="M500 508 V528" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <rect x="944" y="654" width="244" height="94" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="960" y="685" font-size="22" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">from_config()</text>
+  <text x="960" y="709" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">Grading</text>
+  <text x="960" y="734" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">prepares all checks</text>
+  <path d="M500 628 V701 H938" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <rect x="944" y="774" width="244" height="94" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="960" y="805" font-size="22" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">create_graders()</text>
+  <text x="960" y="829" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">Grading</text>
+  <text x="960" y="854" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">×3: code, judge, human</text>
+  <path d="M1066 748 V768" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <rect x="1227" y="774" width="244" height="94" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="1243" y="805" font-size="22" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">create_engine()</text>
+  <text x="1243" y="829" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">factory.py</text>
+  <text x="1243" y="854" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">for the judge model</text>
+  <path d="M1188 821 H1221" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <rect x="378" y="894" width="244" height="94" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="394" y="925" font-size="22" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">load_all()</text>
+  <text x="394" y="949" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">DatasetLoader</text>
+  <text x="394" y="974" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">reads three files</text>
+  <path d="M1349 868 V941 H628" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <rect x="378" y="1014" width="244" height="94" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="394" y="1045" font-size="22" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">_to_case()</text>
+  <text x="394" y="1069" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">DatasetLoader</text>
+  <text x="394" y="1094" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">every row: a Case</text>
+  <path d="M500 988 V1008" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <rect x="661" y="1134" width="244" height="94" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="677" y="1165" font-size="22" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">from_config()</text>
+  <text x="677" y="1189" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">Answerer</text>
+  <text x="677" y="1214" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">prepares the answers</text>
+  <path d="M500 1108 V1181 H655" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <rect x="1227" y="1134" width="244" height="94" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="1243" y="1165" font-size="22" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">create_engine()</text>
+  <text x="1243" y="1189" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">factory.py</text>
+  <text x="1243" y="1214" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">for the answer model</text>
+  <path d="M905 1181 H1221" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <rect x="661" y="1254" width="244" height="94" rx="10" fill="#1B2836" stroke="#F2B544" stroke-width="3"/>
+  <text x="677" y="1285" font-size="22" fill="#F2B544" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">from_config()</text>
+  <text x="677" y="1309" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">PromptBuilder</text>
+  <text x="677" y="1334" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">loads the version</text>
+  <path d="M1349 1228 V1301 H911" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <rect x="661" y="1374" width="244" height="94" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="677" y="1405" font-size="22" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">create_guard()</text>
+  <text x="677" y="1429" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">guard.py</text>
+  <text x="677" y="1454" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">protects this prompt</text>
+  <path d="M783 1348 V1368" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <rect x="661" y="1494" width="244" height="94" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="677" y="1525" font-size="22" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">run()</text>
+  <text x="677" y="1549" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">Answerer</text>
+  <text x="677" y="1574" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">starts the answers</text>
+  <path d="M783 1468 V1488" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <rect x="661" y="1614" width="244" height="94" rx="10" fill="#1B2836" stroke="#F2B544" stroke-width="3"/>
+  <text x="677" y="1645" font-size="22" fill="#F2B544" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">build()</text>
+  <text x="677" y="1669" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">PromptBuilder</text>
+  <text x="677" y="1694" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">fills gaps: a Request</text>
+  <path d="M783 1588 V1608" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <rect x="1227" y="1614" width="244" height="94" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="1243" y="1645" font-size="22" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">run()</text>
+  <text x="1243" y="1669" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">PythonEngine</text>
+  <text x="1243" y="1694" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">sends all requests</text>
+  <path d="M905 1661 H1221" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <rect x="1227" y="1734" width="244" height="94" rx="10" fill="#1B2836" stroke="#63CDBE" stroke-width="3"/>
+  <text x="1243" y="1765" font-size="22" fill="#63CDBE" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">ask() ×1</text>
+  <text x="1243" y="1789" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">OllamaPlatform</text>
+  <text x="1243" y="1814" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">the answer: a Reply</text>
+  <path d="M1349 1708 V1728" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <rect x="661" y="1854" width="244" height="94" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="677" y="1885" font-size="22" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">blocks()</text>
+  <text x="677" y="1909" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">PromptLeak</text>
+  <text x="677" y="1934" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">safe? then an Answer</text>
+  <path d="M1349 1828 V1882 H911" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <rect x="1510" y="1854" width="244" height="94" rx="10" fill="#1B2836" stroke="#7BD69B" stroke-width="3"/>
+  <text x="1526" y="1885" font-size="22" fill="#7BD69B" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">save()</text>
+  <text x="1526" y="1909" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">RunResult</text>
+  <text x="1526" y="1934" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">answers.json</text>
+  <path d="M905 1922 H1504" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <rect x="95" y="1974" width="244" height="94" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="111" y="2005" font-size="22" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">_grade()</text>
+  <text x="111" y="2029" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">evaluation.py</text>
+  <text x="111" y="2054" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">also: command grade</text>
+  <path d="M1632 1948 V2021 H345" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <rect x="944" y="2094" width="244" height="94" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="960" y="2125" font-size="22" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">run()</text>
+  <text x="960" y="2149" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">Grading</text>
+  <text x="960" y="2174" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">starts the checks</text>
+  <path d="M217 2068 V2141 H938" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <rect x="944" y="2214" width="244" height="94" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="960" y="2245" font-size="22" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">build()</text>
+  <text x="960" y="2269" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">JudgePrompt</text>
+  <text x="960" y="2294" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">one per question</text>
+  <path d="M1066 2188 V2208" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <rect x="1227" y="2214" width="244" height="94" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="1243" y="2245" font-size="22" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">run()</text>
+  <text x="1243" y="2269" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">PythonEngine</text>
+  <text x="1243" y="2294" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">sends all requests</text>
+  <path d="M1188 2261 H1221" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <rect x="1227" y="2334" width="244" height="94" rx="10" fill="#1B2836" stroke="#63CDBE" stroke-width="3"/>
+  <text x="1243" y="2365" font-size="22" fill="#63CDBE" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">ask() ×9</text>
+  <text x="1243" y="2389" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">OllamaPlatform</text>
+  <text x="1243" y="2414" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">the judge: Replies</text>
+  <path d="M1349 2308 V2328" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <rect x="944" y="2454" width="244" height="94" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="960" y="2485" font-size="22" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">grade()</text>
+  <text x="960" y="2509" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">Grader</text>
+  <text x="960" y="2534" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">once per check</text>
+  <path d="M1349 2428 V2501 H1194" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <rect x="944" y="2574" width="244" height="94" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="960" y="2605" font-size="22" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">check()</text>
+  <text x="960" y="2629" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">CodeGrader</text>
+  <text x="960" y="2654" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">code: count, search</text>
+  <path d="M1066 2548 V2568" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <rect x="944" y="2694" width="244" height="94" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="960" y="2725" font-size="22" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">read_quoted()</text>
+  <text x="960" y="2749" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">JudgeGrader</text>
+  <text x="960" y="2774" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">judge: real quote?</text>
+  <path d="M1066 2668 V2688" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <rect x="944" y="2814" width="244" height="94" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="960" y="2845" font-size="22" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">verdict()</text>
+  <text x="960" y="2869" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">Grader</text>
+  <text x="960" y="2894" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">the result: a Grade</text>
+  <path d="M1066 2788 V2808" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <rect x="95" y="2814" width="244" height="94" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="111" y="2845" font-size="22" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">save_graded()</text>
+  <text x="111" y="2869" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">evaluation.py</text>
+  <text x="111" y="2894" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">saves everything</text>
+  <path d="M944 2861 H345" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <rect x="1510" y="2934" width="244" height="94" rx="10" fill="#1B2836" stroke="#7BD69B" stroke-width="3"/>
+  <text x="1526" y="2965" font-size="22" fill="#7BD69B" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">save()</text>
+  <text x="1526" y="2989" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">RunResult</text>
+  <text x="1526" y="3014" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">grades.json</text>
+  <path d="M217 2908 V2981 H1504" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <rect x="1510" y="3054" width="244" height="94" rx="10" fill="#1B2836" stroke="#7BD69B" stroke-width="3"/>
+  <text x="1526" y="3085" font-size="22" fill="#7BD69B" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">build()</text>
+  <text x="1526" y="3109" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">Report</text>
+  <text x="1526" y="3134" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">report.md</text>
+  <path d="M1632 3028 V3048" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <text x="44" y="461" font-size="24" fill="#63CDBE" font-weight="600" text-anchor="middle" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" transform="rotate(-90 44 461)">1 Settings</text>
+  <path d="M76 641 H1774" stroke="#3A4D61" stroke-width="2" stroke-dasharray="8 8"/>
+  <text x="44" y="761" font-size="24" fill="#63CDBE" font-weight="600" text-anchor="middle" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" transform="rotate(-90 44 761)">2 Checks</text>
+  <path d="M76 881 H1774" stroke="#3A4D61" stroke-width="2" stroke-dasharray="8 8"/>
+  <text x="44" y="1001" font-size="24" fill="#63CDBE" font-weight="600" text-anchor="middle" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" transform="rotate(-90 44 1001)">3 Test cases</text>
+  <path d="M76 1121 H1774" stroke="#3A4D61" stroke-width="2" stroke-dasharray="8 8"/>
+  <text x="44" y="1541" font-size="24" fill="#63CDBE" font-weight="600" text-anchor="middle" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" transform="rotate(-90 44 1541)">4 Answers</text>
+  <path d="M76 1961 H1774" stroke="#3A4D61" stroke-width="2" stroke-dasharray="8 8"/>
+  <text x="44" y="2561" font-size="24" fill="#63CDBE" font-weight="600" text-anchor="middle" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" transform="rotate(-90 44 2561)">5 Grades</text>
+  <text x="48" y="3232" font-size="32" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">Then, as its own command: gate</text>
+  <rect x="76" y="3256" width="283" height="1182" fill="#141F2A"/>
+  <text x="217" y="3294" font-size="27" fill="#F1F5F8" font-weight="600" text-anchor="middle" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">Start</text>
+  <text x="217" y="3322" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="middle" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">commands.py</text>
+  <text x="500" y="3294" font-size="27" fill="#F1F5F8" font-weight="600" text-anchor="middle" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">Files</text>
+  <text x="500" y="3322" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="middle" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">reporting</text>
+  <rect x="642" y="3256" width="283" height="1182" fill="#141F2A"/>
+  <text x="783" y="3294" font-size="27" fill="#F1F5F8" font-weight="600" text-anchor="middle" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">Summary</text>
+  <text x="783" y="3322" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="middle" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">scorecard.py</text>
+  <text x="1066" y="3294" font-size="27" fill="#F1F5F8" font-weight="600" text-anchor="middle" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">Comparison</text>
+  <text x="1066" y="3322" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="middle" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">compare.py</text>
+  <rect x="1208" y="3256" width="283" height="1182" fill="#141F2A"/>
+  <text x="1349" y="3294" font-size="27" fill="#F1F5F8" font-weight="600" text-anchor="middle" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">Rules</text>
+  <text x="1349" y="3322" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="middle" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">gate.py</text>
+  <text x="1632" y="3294" font-size="27" fill="#F1F5F8" font-weight="600" text-anchor="middle" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">Result</text>
+  <text x="1632" y="3322" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="middle" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">for pipelines</text>
+  <path d="M76 3340 H1774" stroke="#3A4D61" stroke-width="2"/>
+  <rect x="95" y="3360" width="244" height="94" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="111" y="3391" font-size="22" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">check_gate()</text>
+  <text x="111" y="3415" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">commands.py</text>
+  <text x="111" y="3440" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">the command gate</text>
+  <rect x="661" y="3360" width="244" height="94" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="677" y="3391" font-size="22" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">load()</text>
+  <text x="677" y="3415" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">Scorecard</text>
+  <text x="677" y="3440" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">reads the baseline</text>
+  <path d="M339 3407 H655" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <rect x="378" y="3480" width="244" height="94" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="394" y="3511" font-size="22" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">load()</text>
+  <text x="394" y="3535" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">RunResult</text>
+  <text x="394" y="3560" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">reads the saved run</text>
+  <path d="M783 3454 V3527 H628" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <rect x="661" y="3600" width="244" height="94" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="677" y="3631" font-size="22" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">from_run()</text>
+  <text x="677" y="3655" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">Scorecard</text>
+  <text x="677" y="3680" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">verdicts, no texts</text>
+  <path d="M500 3574 V3647 H655" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <rect x="944" y="3600" width="244" height="94" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="960" y="3631" font-size="22" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">__init__()</text>
+  <text x="960" y="3655" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">Comparison</text>
+  <text x="960" y="3680" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">old against new</text>
+  <path d="M905 3647 H938" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <rect x="944" y="3720" width="244" height="94" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="960" y="3751" font-size="22" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">_check()</text>
+  <text x="960" y="3775" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">Comparison</text>
+  <text x="960" y="3800" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">only the prompt new?</text>
+  <path d="M1066 3694 V3714" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <rect x="1227" y="3840" width="244" height="94" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="1243" y="3871" font-size="22" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">from_config()</text>
+  <text x="1243" y="3895" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">GateRules</text>
+  <text x="1243" y="3920" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">reads the rules</text>
+  <path d="M1066 3814 V3887 H1221" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <rect x="1227" y="3960" width="244" height="94" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="1243" y="3991" font-size="22" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">check()</text>
+  <text x="1243" y="4015" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">Gate</text>
+  <text x="1243" y="4040" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">applies the rules</text>
+  <path d="M1349 3934 V3954" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <rect x="944" y="4080" width="244" height="94" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="960" y="4111" font-size="22" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">overall()</text>
+  <text x="960" y="4135" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">Comparison</text>
+  <text x="960" y="4160" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">whole cases</text>
+  <path d="M1349 4054 V4127 H1194" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <rect x="944" y="4200" width="244" height="94" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="960" y="4231" font-size="22" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">graders()</text>
+  <text x="960" y="4255" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">Comparison</text>
+  <text x="960" y="4280" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">every check alone</text>
+  <path d="M1066 4174 V4194" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <rect x="1227" y="4200" width="244" height="94" rx="10" fill="#1B2836" stroke="#3A4D61" stroke-width="2"/>
+  <text x="1243" y="4231" font-size="22" fill="#F1F5F8" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">_check_critical()</text>
+  <text x="1243" y="4255" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">Gate</text>
+  <text x="1243" y="4280" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">no tolerance here</text>
+  <path d="M1188 4247 H1221" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <rect x="1510" y="4200" width="244" height="94" rx="10" fill="#1B2836" stroke="#7BD69B" stroke-width="3"/>
+  <text x="1526" y="4231" font-size="22" fill="#7BD69B" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">PASSED</text>
+  <text x="1526" y="4255" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">exit code 0</text>
+  <text x="1526" y="4280" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">no broken rule</text>
+  <path d="M1471 4247 H1504" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <rect x="1510" y="4320" width="244" height="94" rx="10" fill="#1B2836" stroke="#F28B75" stroke-width="3"/>
+  <text x="1526" y="4351" font-size="22" fill="#F28B75" font-weight="600" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">FAILED</text>
+  <text x="1526" y="4375" font-size="18" fill="#7F93A7" font-weight="400" text-anchor="start" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">exit code 1</text>
+  <text x="1526" y="4400" font-size="19" fill="#AEBCCA" font-weight="400" text-anchor="start" font-family="'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">improve the prompt</text>
+  <path d="M1349 4294 V4367 H1504" fill="none" stroke="#7F93A7" stroke-width="3" stroke-linejoin="round" marker-end="url(#m7F93A7)"/>
+  <text x="44" y="3587" font-size="24" fill="#63CDBE" font-weight="600" text-anchor="middle" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" transform="rotate(-90 44 3587)">6 Compare</text>
+  <path d="M76 3827 H1774" stroke="#3A4D61" stroke-width="2" stroke-dasharray="8 8"/>
+  <text x="44" y="4127" font-size="24" fill="#63CDBE" font-weight="600" text-anchor="middle" font-family="Bahnschrift, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" transform="rotate(-90 44 4127)">7 Decide</text>
+</svg>
