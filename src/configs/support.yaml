@@ -58,7 +58,7 @@ grading:
   human:  # your own verdicts, see: python -m prompt_eval label
     labels:
       file: src/data/support/human_labels.yaml
-      note: "Contains texts from Bitext Customer Support, licence: CDLA-Sharing-1.0"
+      note: "Contains texts from Bitext Customer Support, licence: CDLA-Sharing-1.0 (https://cdla.dev/sharing-1-0/)"
 
 hints:
   correct_language: Repeat the language rule at the end of the prompt.
@@ -77,4 +77,4 @@ gate:
     - contact_human_agent_*
 regressions:
   file: src/data/support/regressions.yaml
-  note: "Contains texts from Bitext Customer Support, licence: CDLA-Sharing-1.0"
+  note: "Contains texts from Bitext Customer Support, licence: CDLA-Sharing-1.0 (https://cdla.dev/sharing-1-0/)"

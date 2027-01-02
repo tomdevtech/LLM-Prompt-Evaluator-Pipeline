@@ -1,0 +1,7 @@
+LLM Prompt Evaluator Pipeline
+Copyright 2026-2027 Tom.DevTech
+https://github.com/tomdevtech/LLM-Prompt-Evaluator-Pipeline
+
+The questions from Bitext Customer Support in src/data/support are not covered by
+the Apache License. They stay under the Community Data License Agreement - Sharing,
+Version 1.0: https://cdla.dev/sharing-1-0/
