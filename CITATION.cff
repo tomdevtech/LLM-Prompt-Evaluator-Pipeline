@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: If you use this project, please cite it like this.
+title: LLM Prompt Evaluator Pipeline
+type: software
+authors:
+  - name: Tom.DevTech
+    website: https://github.com/tomdevtech
+repository-code: https://github.com/tomdevtech/LLM-Prompt-Evaluator-Pipeline
+license: Apache-2.0

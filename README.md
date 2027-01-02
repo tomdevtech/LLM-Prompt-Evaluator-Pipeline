@@ -5,7 +5,7 @@
 [![tests](https://github.com/tomdevtech/LLM-Prompt-Evaluator-Pipeline/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/tomdevtech/LLM-Prompt-Evaluator-Pipeline/actions/workflows/tests.yml)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)
 ![Models run locally with Ollama](https://img.shields.io/badge/models-local%20with%20Ollama-green)
-[![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue)](LICENSE)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
 
 A test pipeline for e-commerce prompts such as customer service chats and product advisors. It sends a fixed set of questions through a local model, grades every answer and tells you what to change in the prompt. Then it compares the new version with the old one and decides whether it is good enough.
 
@@ -306,6 +306,12 @@ The protection against revealing the prompt follows these sources:
 | [Prompt Leakage in Multi-Turn Interactions](https://arxiv.org/html/2404.16251v3) (2024) | Asking a second time succeeds far more often. We do not test this yet |
 | [Control Illusion](https://arxiv.org/html/2502.15851v4) (2025) | Separating system and user message alone is not reliable |
 
+## Author
+
+Built by [Tom.DevTech](https://github.com/tomdevtech). If this project helps you, a star or a link back is appreciated.
+
 ## License
 
-The code is licensed under [GPL v3](LICENSE). The questions from Bitext in `src/data/support` (`golden_v1.yaml`, `holdout_v1.yaml`, `human_labels.yaml`) stay under CDLA-Sharing-1.0, see the first lines of these files.
+The code is licensed under the [Apache License 2.0](LICENSE). You may use, change and sell it. If you pass it on, keep the [NOTICE](NOTICE) file with the credits. Version v0.1.0 was published under GPL v3.
+
+The questions from Bitext in `src/data/support` (`golden_v1.yaml`, `holdout_v1.yaml`, `human_labels.yaml`) stay under [CDLA-Sharing-1.0](https://cdla.dev/sharing-1-0/), see the first lines of these files.
