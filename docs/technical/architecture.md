@@ -124,6 +124,14 @@ What is deliberately **not** swappable: comparison and gate. Different rules wou
 
 ## What happens in `run`
 
+The whole way from a test question to the decision of the gate:
+
+<p align="center">
+  <img src="../images/evaluation-swimlane.svg" width="760" alt="Four lanes: you, program, models and saved files. In run, the program reads settings, loads questions, builds prompts, asks the answer model, applies the guard, checks the answers with code and judge, and saves answers, grades and report. In gate, it compares the new run with the baseline. If it is not good enough, you improve the prompt and start again. Otherwise you can save it as the new baseline.">
+</p>
+
+The calls of `run` in detail:
+
 ```mermaid
 sequenceDiagram
     participant E as evaluation.py
@@ -134,9 +142,9 @@ sequenceDiagram
     E->>A: one prompt per question
     A-->>E: answers
     E->>F: answers.json
-    E->>E: code checks
     E->>J: one question per check
     J-->>E: verdicts with reasons
+    E->>E: code checks, collect all grades
     E->>F: grades.json and report.md
 ```
 
